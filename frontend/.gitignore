@@ -35,3 +35,6 @@ vault/
 
 # Configuración local de la vista previa
 .claude/
+
+# Respaldo comprimido local del proyecto, no se sube al repo
+*.zip
