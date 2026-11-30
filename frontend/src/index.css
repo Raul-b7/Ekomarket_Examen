@@ -24,3 +24,25 @@
   --bs-btn-hover-border-color: #198754;
   --bs-btn-hover-color: #fff;
 }
+
+/* Ventana de pago simulado (Carrito): <dialog> nativo con el aspecto del modal de Bootstrap.
+   Se quitan los estilos que el navegador le pone por defecto al <dialog>. */
+dialog.simulacion-pago {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  color: inherit;
+}
+
+/* .modal de Bootstrap viene oculto (display: none): se muestra solo mientras está abierto. */
+dialog.simulacion-pago[open] {
+  display: block;
+}
+
+/* Fondo oscuro detrás de la ventana (reemplaza al .modal-backdrop de Bootstrap). */
+dialog.simulacion-pago::backdrop {
+  background-color: rgb(0 0 0 / 50%);
+}

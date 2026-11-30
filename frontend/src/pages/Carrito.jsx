@@ -7,7 +7,7 @@
  *   onEliminar         -> quita un producto
  *   onVaciar           -> vacía todo el carrito (al cerrar la compra simulada)
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import EncabezadoPagina from '../components/EncabezadoPagina';
 import ItemCarrito from '../components/ItemCarrito';
@@ -20,6 +20,13 @@ export default function Carrito({ carrito, onCambiarCantidad, onEliminar, onVaci
   const [mensaje, setMensaje] = useState({ texto: '', esError: false });
   // true = se muestra la ventana "Esto es una simulación".
   const [simulacion, setSimulacion] = useState(false);
+  const refSimulacion = useRef(null);
+
+  // showModal() abre el <dialog> como ventana modal: bloquea el resto de la
+  // página y deja el foco dentro de la ventana.
+  useEffect(() => {
+    if (simulacion) refSimulacion.current?.showModal();
+  }, [simulacion]);
 
   const vacio = carrito.length === 0;
 
@@ -139,13 +146,11 @@ export default function Carrito({ carrito, onCambiarCantidad, onEliminar, onVaci
                       Aplicar
                     </button>
                   </div>
-                  <p
-                    className={`small mt-2 mb-0 ${mensaje.esError ? 'text-danger' : 'text-success'}`}
-                    role="status"
-                    aria-live="polite"
+                  <output
+                    className={`d-block small mt-2 mb-0 ${mensaje.esError ? 'text-danger' : 'text-success'}`}
                   >
                     {mensaje.texto}
-                  </p>
+                  </output>
                 </form>
 
                 {/* "Proceder al pago" solo abre la ventana de simulación. */}
@@ -168,32 +173,31 @@ export default function Carrito({ carrito, onCambiarCantidad, onEliminar, onVaci
 
       {/* Ventana de simulación: se dibuja solo cuando "simulacion" es true. */}
       {simulacion && (
-        <>
-          <div
-            className="modal d-block"
-            tabIndex={-1}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titulo-simulacion"
-          >
-            <div className="modal-dialog modal-dialog-centered">
-              <div className="modal-content text-center">
-                <div className="modal-body p-4">
-                  <h2 id="titulo-simulacion" className="h4 text-success">
-                    ¡Esto es una simulación!
-                  </h2>
-                  <p className="mb-3">¡Gracias por comprar con nosotros!</p>
-                  {/* Única salida: vacía el carrito y vuelve a la tienda. */}
-                  <Link to="/productos" className="btn btn-success" onClick={onVaciar}>
-                    Volver a los productos
-                  </Link>
-                </div>
+        <dialog
+          ref={refSimulacion}
+          className="modal simulacion-pago"
+          aria-labelledby="titulo-simulacion"
+          // Esc no cierra la ventana: la salida normal es el botón.
+          onCancel={(evento) => evento.preventDefault()}
+          // Si el navegador la cierra igual (Chrome lo permite con un segundo Esc),
+          // se quita la ventana sin vaciar el carrito.
+          onClose={() => setSimulacion(false)}
+        >
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content text-center">
+              <div className="modal-body p-4">
+                <h2 id="titulo-simulacion" className="h4 text-success">
+                  ¡Esto es una simulación!
+                </h2>
+                <p className="mb-3">¡Gracias por comprar con nosotros!</p>
+                {/* Única salida: vacía el carrito y vuelve a la tienda. */}
+                <Link to="/productos" className="btn btn-success" onClick={onVaciar}>
+                  Volver a los productos
+                </Link>
               </div>
             </div>
           </div>
-          {/* Fondo oscuro detrás de la ventana. */}
-          <div className="modal-backdrop show"></div>
-        </>
+        </dialog>
       )}
     </main>
   );
