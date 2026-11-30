@@ -93,6 +93,12 @@ Las cuentas de demostración de cada rol se crean en el backend (variables `SEED
 
 El reporte de cobertura queda en `coverage/html/index.html`.
 
+## Carpeta backend/ (respaldo)
+
+La carpeta `backend/` es una API antigua con Express que se conserva solo como respaldo.
+La aplicación **no la usa**: todos los datos vienen del backend Spring Boot
+(`ecomarket-backend`) a través de `VITE_API_URL`.
+
 ## Estructura
 
 ```

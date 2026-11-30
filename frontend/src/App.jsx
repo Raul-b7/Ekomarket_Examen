@@ -92,6 +92,9 @@ export default function App() {
     // Limpieza: al cambiar de página se quitan esos "escuchadores".
     return () =>
       pendientes.forEach((imagen) => imagen.removeEventListener('load', irAlAncla));
+    // pathname no se usa adentro, pero va a propósito: así el efecto también corre
+    // al cambiar de página sin #ancla y la vista vuelve arriba.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [pathname, hash]);
 
   // ---- Funciones del carrito (antes: objeto Carrito de js/tienda.js) ----

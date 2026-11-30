@@ -130,9 +130,9 @@ export default function useValidacion(config, mensajeExito, iniciales = {}) {
     });
 
     if (primerError) {
-      const campo = referencias.current[primerError];
-      campo?.focus();
-      campo?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const elemento = referencias.current[primerError];
+      elemento?.focus();
+      elemento?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       setAviso({
         texto: 'Revisa los campos marcados en rojo antes de continuar.',
         tipo: 'danger',
