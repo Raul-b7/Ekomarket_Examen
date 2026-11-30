@@ -3,8 +3,5 @@ dist
 public
 package-lock.json
 
-# Carpetas que no son parte de la app React: el Express antiguo (respaldo, no se
-# modifica) y copias sobrantes del proyecto.
+# El Express antiguo es un respaldo que no se modifica ni forma parte de la app React.
 backend
-ECOREACT
-ecomarket-react
