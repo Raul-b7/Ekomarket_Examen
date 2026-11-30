@@ -244,6 +244,30 @@ const REGLAS = {
     return { valido: true };
   },
 
+  // Identificador para URLs: minúsculas, números y guiones (ej: miel-organica-500g).
+  slug: function (valor, parametro, etiqueta) {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(valor.trim())) {
+      return {
+        valido: false,
+        mensaje:
+          etiqueta +
+          ' solo admite minúsculas, números y guiones. Ejemplo: miel-organica-500g',
+      };
+    }
+    return { valido: true };
+  },
+
+  // Número entero mayor o igual a 0 (precio y stock).
+  entero: function (valor, parametro, etiqueta) {
+    if (!/^\d+$/.test(valor.trim())) {
+      return {
+        valido: false,
+        mensaje: etiqueta + ' debe ser un número entero, sin puntos ni signos.',
+      };
+    }
+    return { valido: true };
+  },
+
   seleccion: function (valor, parametro, etiqueta) {
     if (valor === '') {
       return {

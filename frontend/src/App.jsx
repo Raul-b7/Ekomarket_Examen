@@ -1,46 +1,73 @@
 /**
  * App: el "cerebro" del sitio.
  *
- * 1. Define las rutas: cada antiguo archivo .html ahora es una página en src/pages.
+ * 1. Define las rutas: cada antiguo archivo .html ahora es una página en src/pages,
+ *    más el registro y el panel /admin (protegido por rol con RutaProtegida).
  * 2. Guarda el carrito y la sesión con useState, porque los usan varias páginas
  *    (el menú muestra el contador y el saludo; Productos agrega; Carrito modifica).
  * 3. Pasa esos datos y funciones a las páginas mediante props.
  */
 import { useEffect, useState } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import RutaProtegida from './components/RutaProtegida';
 import Inicio from './pages/Inicio';
 import Productos from './pages/Productos';
 import Blog from './pages/Blog';
 import Contacto from './pages/Contacto';
 import Login from './pages/Login';
+import Registro from './pages/Registro';
 import Carrito from './pages/Carrito';
+import PanelAdmin from './pages/admin/PanelAdmin';
+import AdminProductos from './pages/admin/AdminProductos';
+import AdminProductoDetalle from './pages/admin/AdminProductoDetalle';
+import AdminProductoForm from './pages/admin/AdminProductoForm';
+import AdminCategorias from './pages/admin/AdminCategorias';
+import AdminUsuarios from './pages/admin/AdminUsuarios';
+import AdminOrdenes from './pages/admin/AdminOrdenes';
+import AdminOrdenDetalle from './pages/admin/AdminOrdenDetalle';
+import { registrarSesionInvalida } from './services/api';
 import {
   CLAVE_CARRITO,
   CLAVE_SESION,
   CLAVE_TEMA,
+  ROLES_PANEL,
+  esIdDeProducto,
+  esSesionValida,
   guardar,
   leerGuardado,
 } from './utils/tienda';
 
 export default function App() {
   // El valor inicial se lee de localStorage, así el carrito sobrevive a una recarga.
+  // Se descartan los productos del antiguo JSON (su id no es un id del backend).
   const [carrito, setCarrito] = useState(() => {
     const guardado = leerGuardado(CLAVE_CARRITO, []);
-    return Array.isArray(guardado) ? guardado : [];
+    return Array.isArray(guardado)
+      ? guardado.filter((item) => esIdDeProducto(item.id))
+      : [];
   });
+  // Solo sirve una sesión con token del backend (se descartan las del login falso).
   const [sesion, setSesion] = useState(() => {
     const guardado = leerGuardado(CLAVE_SESION, null);
-    return guardado && guardado.email ? guardado : null;
+    return esSesionValida(guardado) ? guardado : null;
   });
 
   // useEffect: cada vez que cambia el carrito o la sesión, se guarda en localStorage.
   useEffect(() => guardar(CLAVE_CARRITO, carrito), [carrito]);
   useEffect(() => guardar(CLAVE_SESION, sesion), [sesion]);
 
+  // Si el backend rechaza el token (vencido o inválido), se cierra la sesión.
+  useEffect(() => {
+    registrarSesionInvalida(() => setSesion(null));
+    return () => registrarSesionInvalida(() => {});
+  }, []);
+
   // Modo oscuro: Bootstrap 5.3 cambia todos sus colores con data-bs-theme="dark" en <html>.
-  const [oscuro, setOscuro] = useState(() => leerGuardado(CLAVE_TEMA, 'claro') === 'oscuro');
+  const [oscuro, setOscuro] = useState(
+    () => leerGuardado(CLAVE_TEMA, 'claro') === 'oscuro',
+  );
   useEffect(() => {
     document.documentElement.setAttribute('data-bs-theme', oscuro ? 'dark' : 'light');
     guardar(CLAVE_TEMA, oscuro ? 'oscuro' : 'claro');
@@ -105,6 +132,13 @@ export default function App() {
   // Cantidad total de unidades: es lo que muestra el botón "Carrito (n)".
   const unidades = carrito.reduce((total, item) => total + item.cantidad, 0);
 
+  // Pestañas del panel que solo puede abrir ADMIN; a un VENDEDOR lo devuelve al panel.
+  const soloAdmin = (pagina) => (
+    <RutaProtegida sesion={sesion} roles={['ADMIN']} redirigirA="/admin">
+      {pagina}
+    </RutaProtegida>
+  );
+
   return (
     <>
       <Header
@@ -123,6 +157,7 @@ export default function App() {
           path="/login"
           element={<Login sesion={sesion} onIniciarSesion={setSesion} />}
         />
+        <Route path="/registro" element={<Registro onIniciarSesion={setSesion} />} />
         <Route
           path="/carrito"
           element={
@@ -131,9 +166,30 @@ export default function App() {
               onCambiarCantidad={cambiarCantidad}
               onEliminar={eliminarDelCarrito}
               onVaciar={vaciarCarrito}
+              sesion={sesion}
             />
           }
         />
+
+        {/* Panel: ADMIN y VENDEDOR. Las pestañas solo de ADMIN tienen su propia protección. */}
+        <Route
+          path="/admin"
+          element={
+            <RutaProtegida sesion={sesion} roles={ROLES_PANEL}>
+              <PanelAdmin sesion={sesion} />
+            </RutaProtegida>
+          }
+        >
+          <Route index element={<Navigate to="productos" replace />} />
+          <Route path="productos" element={<AdminProductos />} />
+          <Route path="productos/nuevo" element={soloAdmin(<AdminProductoForm />)} />
+          <Route path="productos/:id" element={<AdminProductoDetalle />} />
+          <Route path="productos/:id/editar" element={soloAdmin(<AdminProductoForm />)} />
+          <Route path="categorias" element={soloAdmin(<AdminCategorias />)} />
+          <Route path="usuarios" element={soloAdmin(<AdminUsuarios />)} />
+          <Route path="ordenes" element={<AdminOrdenes />} />
+          <Route path="ordenes/:id" element={<AdminOrdenDetalle />} />
+        </Route>
         {/* Cualquier dirección desconocida muestra el inicio. */}
         <Route path="*" element={<Inicio />} />
       </Routes>

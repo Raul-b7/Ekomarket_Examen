@@ -41,10 +41,27 @@ describe('App', () => {
     localStorage.setItem(
       CLAVE_CARRITO,
       JSON.stringify([
-        { id: 'a', cantidad: 2 },
-        { id: 'b', cantidad: 1 },
+        { id: '6b0dbdeaa20b46fa17b7f740', cantidad: 2 },
+        { id: '6b0dbdeaa20b46fa17b7f741', cantidad: 1 },
       ]),
     );
+    localStorage.setItem(
+      CLAVE_SESION,
+      JSON.stringify({
+        token: 'token-de-prueba',
+        email: 'admin@correo.cl',
+        nombre: 'Administrador',
+        rol: 'ADMIN',
+      }),
+    );
+
+    renderEn('/');
+
+    expect(screen.getByRole('link', { name: 'Carrito (3)' })).toBeTruthy();
+    expect(screen.getByText('Hola, Administrador')).toBeTruthy();
+  });
+
+  it('descarta la sesión del antiguo login falso (sin token)', () => {
     localStorage.setItem(
       CLAVE_SESION,
       JSON.stringify({ email: 'admin@gmail.com', nombre: 'Administrador' }),
@@ -52,7 +69,44 @@ describe('App', () => {
 
     renderEn('/');
 
-    expect(screen.getByRole('link', { name: 'Carrito (3)' })).toBeTruthy();
-    expect(screen.getByText('Hola, Administrador')).toBeTruthy();
+    expect(screen.queryByText('Hola, Administrador')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toBeTruthy();
+  });
+
+  it('descarta del carrito los productos del antiguo JSON', () => {
+    localStorage.setItem(
+      CLAVE_CARRITO,
+      JSON.stringify([
+        { id: 'miel-organica-500g', cantidad: 2 },
+        { id: '6b0dbdeaa20b46fa17b7f740', cantidad: 1 },
+      ]),
+    );
+
+    renderEn('/');
+
+    expect(screen.getByRole('link', { name: 'Carrito (1)' })).toBeTruthy();
+  });
+
+  it('un CLIENTE que entra a /admin vuelve a la tienda', () => {
+    localStorage.setItem(
+      CLAVE_SESION,
+      JSON.stringify({
+        token: 't',
+        email: 'c@correo.cl',
+        nombre: 'Cliente',
+        rol: 'CLIENTE',
+      }),
+    );
+
+    renderEn('/admin');
+
+    expect(screen.getByRole('heading', { name: 'Bienvenido a EcoMarket' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Panel de administración' })).toBeNull();
+  });
+
+  it('sin sesión, /admin lleva al login', () => {
+    renderEn('/admin');
+
+    expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeTruthy();
   });
 });

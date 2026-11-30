@@ -4,6 +4,7 @@
  * Aquí solo quedan funciones "puras": reciben datos y devuelven un resultado.
  * El carrito y la sesión ahora viven en el estado de App.jsx (useState),
  * y se guardan en localStorage con las MISMAS claves del proyecto original.
+ * La sesión es la que entrega el backend: { token, nombre, email, rol }.
  */
 
 export const CLAVE_CARRITO = 'ecomarket-carrito';
@@ -18,28 +19,45 @@ export const CUPONES = {
   ECO10: 0.1,
 };
 
-// Única cuenta habilitada del sitio.
-// Aviso: sitio sin servidor. Sirve para la demo, pero no es seguridad real.
-const CUENTAS = [
-  {
-    email: 'admin@gmail.com',
-    password: 'Admin123',
-    nombre: 'Administrador',
-  },
-];
+// Roles que pueden entrar al panel /admin.
+export const ROLES_PANEL = ['ADMIN', 'VENDEDOR'];
+
+// Nombre de cada rol para mostrar en pantalla.
+export const NOMBRES_ROL = {
+  ADMIN: 'Administrador',
+  VENDEDOR: 'Vendedor',
+  CLIENTE: 'Cliente',
+};
 
 // Convierte 20450 en "$20.450".
 export function formatearPrecio(valor) {
   return '$' + valor.toLocaleString('es-CL');
 }
 
-// Busca la cuenta que coincida. Devuelve null si el correo o la clave fallan.
-export function buscarCuenta(email, password) {
-  const correo = email.trim().toLowerCase();
-  return (
-    CUENTAS.find((cuenta) => cuenta.email === correo && cuenta.password === password) ||
-    null
-  );
+// Una sesión sirve solo si trae el token del backend (las antiguas del login falso no).
+export function esSesionValida(sesion) {
+  return Boolean(sesion && sesion.token && sesion.email && sesion.rol);
+}
+
+// A dónde ir después de entrar: a la página que se quería visitar o, si no hay,
+// al panel (ADMIN y VENDEDOR) o a la tienda (CLIENTE).
+export function destinoTrasLogin(rol, desde) {
+  if (desde) return desde;
+  return ROLES_PANEL.includes(rol) ? '/admin' : '/productos';
+}
+
+// Los ids de producto del backend son ObjectId de MongoDB (24 caracteres hexadecimales).
+// Sirve para descartar productos que quedaron en el carrito desde el antiguo JSON.
+export function esIdDeProducto(id) {
+  return typeof id === 'string' && /^[a-f0-9]{24}$/.test(id);
+}
+
+// Formatea una fecha ISO del backend como "30-11-2026 15:24".
+export function formatearFecha(iso) {
+  return new Date(iso).toLocaleString('es-CL', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
 }
 
 // Lee un dato guardado en localStorage. Si no existe o está corrupto, usa el valor por defecto.

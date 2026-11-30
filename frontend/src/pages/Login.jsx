@@ -1,63 +1,79 @@
 /**
  * Iniciar sesión (antes login.html + js/login.js).
+ * Las credenciales se revisan en el backend (POST /auth/login), que devuelve un
+ * token JWT junto con el nombre, el email y el rol.
  *
  * Props:
  *   sesion          -> sesión actual (o null)
- *   onIniciarSesion -> función de App que guarda la sesión
+ *   onIniciarSesion -> función de App que guarda la sesión { token, nombre, email, rol }
  */
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import EncabezadoPagina from '../components/EncabezadoPagina';
 import Campo from '../components/Campo';
 import EstadoFormulario from '../components/EstadoFormulario';
 import useValidacion from '../utils/useValidacion';
-import { buscarCuenta } from '../utils/tienda';
+import { iniciarSesion, mensajeDeError } from '../services/api';
+import { destinoTrasLogin } from '../utils/tienda';
 
 const camposLogin = {
   email: { etiqueta: 'El correo', reglas: 'requerido email' },
   password: { etiqueta: 'La contraseña', reglas: 'requerido password' },
 };
 
-// Milisegundos que se muestra el mensaje de bienvenida antes de ir al inicio.
+// Milisegundos que se muestra el mensaje de bienvenida antes de redirigir.
 const ESPERA_REDIRECCION = 1200;
 
 export default function Login({ sesion, onIniciarSesion }) {
   const form = useValidacion(camposLogin);
   const [verClave, setVerClave] = useState(false);
-  const [entrando, setEntrando] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  // Página a la que se va después de entrar (null mientras no hay login correcto).
+  const [destino, setDestino] = useState(null);
   const navigate = useNavigate();
+  // Si RutaProtegida o el carrito mandaron aquí, recuerdan a dónde se quería ir.
+  const desde = useLocation().state?.desde;
 
-  // Tras un login correcto, espera un momento y vuelve al inicio.
+  // Tras un login correcto, espera un momento y redirige.
   useEffect(() => {
-    if (!entrando) return;
-    const temporizador = setTimeout(() => navigate('/'), ESPERA_REDIRECCION);
+    if (!destino) return;
+    const temporizador = setTimeout(() => navigate(destino), ESPERA_REDIRECCION);
     return () => clearTimeout(temporizador);
-  }, [entrando, navigate]);
+  }, [destino, navigate]);
 
-  // Paso extra del envío: revisar las credenciales (el formato ya lo revisó el hook).
+  // Paso extra del envío: el formato ya lo revisó el hook; ahora pregunta al backend.
   function revisarCredenciales() {
-    const cuenta = buscarCuenta(form.valores.email, form.valores.password);
-
-    if (!cuenta) {
-      form.setAviso({
-        texto: 'El correo o la contraseña no son correctos.',
-        tipo: 'danger',
+    setEnviando(true);
+    iniciarSesion(form.valores.email.trim(), form.valores.password)
+      .then((nuevaSesion) => {
+        onIniciarSesion(nuevaSesion);
+        form.setAviso({
+          texto: `¡Bienvenido de vuelta, ${nuevaSesion.nombre}! Te estamos redirigiendo...`,
+          tipo: 'success',
+        });
+        setDestino(destinoTrasLogin(nuevaSesion.rol, desde));
+      })
+      .catch((error) => {
+        form.setAviso({
+          texto:
+            error.response?.status === 401
+              ? 'El correo o la contraseña no son correctos.'
+              : mensajeDeError(error),
+          tipo: 'danger',
+        });
+        if (error.response?.status === 401) {
+          // El error es de la pareja correo/clave: se marcan los dos sin decir cuál falló.
+          form.marcarInvalidos(['email', 'password']);
+          form.cambiarValor('password', '');
+          form.enfocar('password');
+        }
+        setEnviando(false);
       });
-      // El error es de la pareja correo/clave: se marcan los dos sin decir cuál falló.
-      form.marcarInvalidos(['email', 'password']);
-      form.cambiarValor('password', '');
-      form.enfocar('password');
-      return false;
-    }
-
-    onIniciarSesion({ email: cuenta.email, nombre: cuenta.nombre });
-    form.setAviso({
-      texto: `¡Bienvenido de vuelta, ${cuenta.nombre}! Te llevamos al inicio...`,
-      tipo: 'success',
-    });
-    setEntrando(true);
+    // La respuesta llega después: el aviso lo pone la promesa.
     return false;
   }
+
+  const bloqueado = enviando || Boolean(destino);
 
   // Si ya hay sesión y aún no hay otro mensaje, se avisa (se calcula, no se guarda).
   const aviso =
@@ -95,7 +111,7 @@ export default function Login({ sesion, onIniciarSesion }) {
                       datos={form.campo('email')}
                       autoComplete="username"
                       placeholder="nombre@gmail.com"
-                      disabled={entrando}
+                      disabled={bloqueado}
                     />
                   </div>
 
@@ -105,7 +121,7 @@ export default function Login({ sesion, onIniciarSesion }) {
                       datos={form.campo('password')}
                       type={verClave ? 'text' : 'password'}
                       autoComplete="current-password"
-                      disabled={entrando}
+                      disabled={bloqueado}
                     />
                   </div>
 
@@ -116,7 +132,7 @@ export default function Login({ sesion, onIniciarSesion }) {
                         type="checkbox"
                         id="ver-clave"
                         checked={verClave}
-                        disabled={entrando}
+                        disabled={bloqueado}
                         onChange={(evento) => setVerClave(evento.target.checked)}
                       />
                       <label className="form-check-label small" htmlFor="ver-clave">
@@ -129,13 +145,20 @@ export default function Login({ sesion, onIniciarSesion }) {
                     <button
                       type="submit"
                       className="btn btn-success w-100"
-                      disabled={entrando}
+                      disabled={bloqueado}
                     >
-                      Entrar
+                      {enviando && !destino ? 'Entrando...' : 'Entrar'}
                     </button>
                     <EstadoFormulario pendientes={form.pendientes} aviso={aviso} />
                   </div>
                 </form>
+
+                <p className="small text-center mb-0 mt-2">
+                  ¿No tienes cuenta?{' '}
+                  <Link to="/registro" state={{ desde }}>
+                    Regístrate aquí
+                  </Link>
+                </p>
               </div>
             </div>
           </div>

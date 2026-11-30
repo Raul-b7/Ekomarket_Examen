@@ -18,12 +18,14 @@ export default function EstadoFormulario({ pendientes, aviso }) {
       >
         {resumen}
       </p>
-      <div
-        className={aviso ? `alert alert-${aviso.tipo} py-2 small` : 'mt-3'}
-        role="status"
+      {/* <output> anuncia el aviso a los lectores de pantalla (rol "status"). */}
+      <output
+        className={
+          aviso ? `d-block alert alert-${aviso.tipo} py-2 small` : 'd-block mt-3'
+        }
       >
         {aviso?.texto}
-      </div>
+      </output>
     </>
   );
 }
