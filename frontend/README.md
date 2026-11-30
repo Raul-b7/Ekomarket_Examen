@@ -37,6 +37,31 @@ npm install
 
 El reporte de cobertura queda en `coverage/html/index.html`.
 
+## Backend (API)
+
+La carpeta `backend/` tiene una API con Express que entrega el catálogo de productos.
+
+```bash
+cd backend
+npm install
+npm run dev        # o, desde la raíz del proyecto: npm run api
+```
+
+Queda en `http://localhost:3001/api`. Para conectarla a MongoDB Atlas, copia
+`backend/.env.example` como `backend/.env` y completa `MONGO_URI`. Si `MONGO_URI` está
+vacía, la API funciona en **modo local** con `src/data/productos.json`. Si la conexión a
+MongoDB falla, el servidor no arranca y muestra el error.
+
+| Ruta                     | Qué devuelve                           |
+| ------------------------ | -------------------------------------- |
+| `GET /api`               | Estado de la API y origen de los datos |
+| `GET /api/productos`     | Lista de productos                     |
+| `GET /api/productos/:id` | Un producto (404 si no existe)         |
+
+En desarrollo, Vite redirige `/api` al puerto 3001. La página Productos pide el catálogo
+a la API y, si no está levantada, usa la copia local: el sitio funciona igual con o sin
+backend. Para apuntar a otra API, define `VITE_API_URL` (por ejemplo, en `.env.local`).
+
 ## Estructura
 
 ```

@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "karma start karma.conf.cjs"
+    "test": "karma start karma.conf.cjs",
+    "api": "npm --prefix backend run dev"
   },
   "dependencies": {
     "bootstrap": "^5.3.8",
