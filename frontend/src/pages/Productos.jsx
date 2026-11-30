@@ -1,12 +1,13 @@
 /**
  * Catálogo (antes productos.html).
- * Los productos vienen de src/data/productos.json y se agrupan por categoría.
+ * Los productos vienen de la API (o de la copia local si la API no responde)
+ * y se agrupan por categoría.
  *
  * Props: onAgregar -> función de App que agrega un producto al carrito.
  */
-import productos from '../data/productos.json';
 import EncabezadoPagina from '../components/EncabezadoPagina';
 import ProductoCard from '../components/ProductoCard';
+import useProductos from '../utils/useProductos';
 
 // El id de cada categoría es el ancla que usan los enlaces "Ver Productos" del inicio.
 const categorias = [
@@ -16,6 +17,8 @@ const categorias = [
 ];
 
 export default function Productos({ onAgregar }) {
+  const { productos } = useProductos();
+
   return (
     <main>
       <EncabezadoPagina
