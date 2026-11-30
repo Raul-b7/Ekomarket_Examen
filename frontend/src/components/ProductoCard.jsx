@@ -4,7 +4,8 @@
  * Antes cada tarjeta estaba escrita a mano en productos.html; ahora es un
  * componente que recibe los datos por props y se repite con map().
  *
- * Props: nombre, descripcion, precio, imagen, alt y onAgregar (función).
+ * Props: nombre, descripcion, precio, imagen, alt, stock (opcional) y onAgregar (función).
+ * Si stock es 0, el botón queda deshabilitado con el texto "Sin stock".
  */
 import { useEffect, useState } from 'react';
 import { formatearPrecio } from '../utils/tienda';
@@ -15,10 +16,16 @@ export default function ProductoCard({
   precio,
   imagen,
   alt,
+  stock,
   onAgregar,
 }) {
   // Cada tarjeta recuerda si se acaba de agregar, para mostrar "Agregado ✓".
   const [agregado, setAgregado] = useState(false);
+  const sinStock = stock === 0;
+
+  let textoBoton = 'Agregar al carrito';
+  if (sinStock) textoBoton = 'Sin stock';
+  else if (agregado) textoBoton = 'Agregado ✓';
 
   // Después de 1,2 segundos el botón vuelve a su texto original (igual que antes).
   useEffect(() => {
@@ -43,10 +50,10 @@ export default function ProductoCard({
         <button
           type="button"
           className="btn btn-success"
-          disabled={agregado}
+          disabled={agregado || sinStock}
           onClick={agregar}
         >
-          {agregado ? 'Agregado ✓' : 'Agregar al carrito'}
+          {textoBoton}
         </button>
       </div>
     </div>

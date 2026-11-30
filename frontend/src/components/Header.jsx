@@ -3,13 +3,15 @@
  *
  * Props:
  *   unidades        -> número que muestra el botón "Carrito (n)"
- *   sesion          -> { email, nombre } de quien inició sesión, o null
+ *   sesion          -> { token, nombre, email, rol } de quien inició sesión, o null.
+ *                      ADMIN y VENDEDOR ven además el enlace "Panel".
  *   onCerrarSesion  -> función de App que borra la sesión
  *   oscuro          -> true si el modo oscuro está activo
  *   onAlternarTema  -> función de App que cambia entre modo claro y oscuro
  */
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { NOMBRES_ROL, ROLES_PANEL } from '../utils/tienda';
 
 export default function Header({
   unidades,
@@ -29,6 +31,8 @@ export default function Header({
     ['/blog', 'Blog'],
     ['/contacto', 'Contacto'],
   ];
+  // El panel de administración solo se muestra a quien puede usarlo.
+  const verPanel = Boolean(sesion && ROLES_PANEL.includes(sesion.rol));
 
   function cerrarSesion() {
     onCerrarSesion();
@@ -85,11 +89,26 @@ export default function Header({
                 </li>
               ))}
 
+              {verPanel && (
+                <li className="nav-item">
+                  <NavLink
+                    className="nav-link"
+                    to="/admin"
+                    onClick={() => setAbierto(false)}
+                  >
+                    Panel
+                  </NavLink>
+                </li>
+              )}
+
               {/* Renderizado condicional: sin sesión, enlace al login; con sesión, saludo. */}
               {sesion ? (
                 <li className="nav-item d-flex align-items-center">
                   <span className="nav-link disabled text-success fw-semibold">
                     Hola, {sesion.nombre}
+                  </span>
+                  <span className="badge text-bg-success" data-testid="rol-usuario">
+                    {NOMBRES_ROL[sesion.rol] || sesion.rol}
                   </span>
                   <button
                     type="button"

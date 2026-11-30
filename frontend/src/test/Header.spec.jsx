@@ -2,6 +2,13 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Header from '../components/Header';
 
+const sesionDe = (rol, nombre) => ({
+  token: 'token-de-prueba',
+  email: `${rol.toLowerCase()}@correo.cl`,
+  nombre,
+  rol,
+});
+
 function renderHeader(props) {
   return render(
     <MemoryRouter>
@@ -28,13 +35,45 @@ describe('Componente Header', () => {
   it('con sesión saluda y permite cerrarla', () => {
     const onCerrarSesion = jasmine.createSpy('onCerrarSesion');
     renderHeader({
-      sesion: { email: 'admin@gmail.com', nombre: 'Administrador' },
+      sesion: sesionDe('ADMIN', 'Administrador'),
       onCerrarSesion,
     });
 
     expect(screen.getByText('Hola, Administrador')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
     expect(onCerrarSesion).toHaveBeenCalledTimes(1);
+  });
+
+  describe('según el rol', () => {
+    it('ADMIN ve el enlace "Panel" y su rol', () => {
+      renderHeader({ sesion: sesionDe('ADMIN', 'Ana') });
+
+      expect(screen.getByRole('link', { name: 'Panel' }).getAttribute('href')).toBe(
+        '/admin',
+      );
+      expect(screen.getByTestId('rol-usuario').textContent).toBe('Administrador');
+    });
+
+    it('VENDEDOR también ve el enlace "Panel"', () => {
+      renderHeader({ sesion: sesionDe('VENDEDOR', 'Vero') });
+
+      expect(screen.getByRole('link', { name: 'Panel' })).toBeTruthy();
+      expect(screen.getByTestId('rol-usuario').textContent).toBe('Vendedor');
+    });
+
+    it('CLIENTE no ve el enlace "Panel"', () => {
+      renderHeader({ sesion: sesionDe('CLIENTE', 'Carla') });
+
+      expect(screen.queryByRole('link', { name: 'Panel' })).toBeNull();
+      expect(screen.getByText('Hola, Carla')).toBeTruthy();
+      expect(screen.getByTestId('rol-usuario').textContent).toBe('Cliente');
+    });
+
+    it('sin sesión no se ve el enlace "Panel"', () => {
+      renderHeader();
+
+      expect(screen.queryByRole('link', { name: 'Panel' })).toBeNull();
+    });
   });
 
   it('el botón hamburguesa abre el menú y un enlace lo cierra', () => {

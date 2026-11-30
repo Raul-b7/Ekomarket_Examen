@@ -1,10 +1,8 @@
 /**
- * API de EcoMarket.
+ * API de EcoMarket con Express (respaldo antiguo).
  *
- * Dos modos de funcionamiento:
- *   - Con MONGO_URI (en backend/.env o en el entorno): lee los productos de MongoDB Atlas.
- *   - Sin MONGO_URI: modo local, lee src/data/productos.json. Sirve para probar
- *     el sitio en el computador sin tener acceso a la base de datos.
+ * El sitio NO usa esta API: los datos vienen del backend Spring Boot (ecomarket-backend).
+ * Lee los productos de MongoDB Atlas; necesita MONGO_URI en backend/.env o en el entorno.
  */
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '.env'), quiet: true });
@@ -24,26 +22,19 @@ const ORIGENES = (process.env.CORS_ORIGIN || 'http://localhost:5173')
 const productoSchema = new mongoose.Schema({}, { strict: false });
 const Producto = mongoose.model('Producto', productoSchema, 'productos');
 
-// Copia local del catálogo, la misma que usa el frontend.
-const productosLocales = require('../src/data/productos.json');
-
 const app = express();
 app.use(cors({ origin: ORIGENES }));
 app.use(express.json());
 
-// Devuelve todos los productos según el modo en que arrancó el servidor.
+// Devuelve todos los productos de MongoDB.
 async function listarProductos() {
-  if (!MONGO_URI) return productosLocales;
   // lean() entrega objetos simples; se ocultan los campos internos de MongoDB.
   return Producto.find({}, { _id: 0, __v: 0 }).lean();
 }
 
-// Ruta de prueba: indica si la API está viva y de dónde saca los datos.
+// Ruta de prueba: indica si la API está viva.
 app.get('/api', (req, res) => {
-  res.json({
-    mensaje: 'API EcoMarket funcionando',
-    origenDatos: MONGO_URI ? 'mongodb' : 'local',
-  });
+  res.json({ mensaje: 'API EcoMarket funcionando' });
 });
 
 // Los errores se pasan con next() al manejador del final, que responde 500.
@@ -53,10 +44,11 @@ app.get('/api/productos', (req, res, next) => {
     .catch(next);
 });
 
-app.get('/api/productos/:id', (req, res, next) => {
+// El identificador legible de cada producto es su slug (por ejemplo "cepillo-de-fibra-natural").
+app.get('/api/productos/:slug', (req, res, next) => {
   listarProductos()
     .then((productos) => {
-      const producto = productos.find((item) => item.id === req.params.id);
+      const producto = productos.find((item) => item.slug === req.params.slug);
       if (!producto) {
         res.status(404).json({ mensaje: 'Producto no encontrado' });
         return;
@@ -79,21 +71,19 @@ app.use((error, req, res, next) => {
 });
 
 async function iniciar() {
-  if (MONGO_URI) {
-    // Si la conexión falla, el servidor no arranca: así el error se ve de inmediato.
-    try {
-      await mongoose.connect(MONGO_URI, { dbName: 'ecomarket' });
-      console.log(
-        `MongoDB conectado a ${mongoose.connection.name}.${Producto.collection.name}`,
-      );
-    } catch (error) {
-      console.error('Error al conectar MongoDB:', error.message);
-      process.exit(1);
-    }
-  } else {
-    console.warn(
-      'MONGO_URI no está configurada: modo local con src/data/productos.json.',
+  if (!MONGO_URI) {
+    console.error('MONGO_URI no está configurada (revisa backend/.env).');
+    process.exit(1);
+  }
+  // Si la conexión falla, el servidor no arranca: así el error se ve de inmediato.
+  try {
+    await mongoose.connect(MONGO_URI, { dbName: 'ecomarket' });
+    console.log(
+      `MongoDB conectado a ${mongoose.connection.name}.${Producto.collection.name}`,
     );
+  } catch (error) {
+    console.error('Error al conectar MongoDB:', error.message);
+    process.exit(1);
   }
 
   app.listen(PORT, () => {

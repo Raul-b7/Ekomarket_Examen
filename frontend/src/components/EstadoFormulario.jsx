@@ -18,7 +18,7 @@ export default function EstadoFormulario({ pendientes, aviso }) {
       >
         {resumen}
       </p>
-      {/* <output> ya avisa los cambios a los lectores de pantalla (rol "status"). */}
+      {/* <output> anuncia el aviso a los lectores de pantalla (rol "status"). */}
       <output
         className={
           aviso ? `d-block alert alert-${aviso.tipo} py-2 small` : 'd-block mt-3'

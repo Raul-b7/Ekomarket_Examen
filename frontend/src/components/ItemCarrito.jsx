@@ -28,6 +28,7 @@ export default function ItemCarrito({ item, onCambiarCantidad, onEliminar }) {
                 </p>
               </div>
               <div className="text-md-end">
+                {/* fieldset agrupa los botones de cantidad (Bootstrap le quita el borde). */}
                 <fieldset className="btn-group mb-2" aria-label={`Cantidad de ${nombre}`}>
                   <button
                     className="btn btn-outline-success btn-sm"

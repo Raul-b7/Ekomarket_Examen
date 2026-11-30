@@ -2,3 +2,6 @@ coverage
 dist
 public
 package-lock.json
+
+# El Express antiguo es un respaldo que no se modifica ni forma parte de la app React.
+backend

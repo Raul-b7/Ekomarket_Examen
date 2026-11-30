@@ -14,6 +14,8 @@
  *   - al enviar, lleva el foco al primer campo con error.
  *
  * Uso: const form = useValidacion({ email: { reglas: 'requerido email', etiqueta: 'El correo' } });
+ * Para editar datos existentes, el tercer parámetro trae los valores iniciales:
+ *      useValidacion(config, mensajeExito, { nombre: 'Miel' })
  */
 import { useRef, useState } from 'react';
 import { REGLAS, FORMATOS } from './validaciones';
@@ -21,12 +23,12 @@ import { REGLAS, FORMATOS } from './validaciones';
 // Reglas que sí se revisan con el campo vacío; el resto se salta si no hay nada escrito.
 const REGLAS_SOBRE_VACIO = ['requerido', 'seleccion'];
 
-export default function useValidacion(config, mensajeExito) {
+export default function useValidacion(config, mensajeExito, iniciales = {}) {
   const ids = Object.keys(config);
 
   // Un objeto { idCampo: valor } con lo que la persona escribió.
   const [valores, setValores] = useState(() =>
-    Object.fromEntries(ids.map((id) => [id, ''])),
+    Object.fromEntries(ids.map((id) => [id, String(iniciales[id] ?? '')])),
   );
   // { idCampo: { estado: 'valido' | 'invalido' | null, mensaje, sugerencia } }
   const [revision, setRevision] = useState({});
