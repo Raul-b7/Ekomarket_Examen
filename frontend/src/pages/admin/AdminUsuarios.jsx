@@ -8,6 +8,7 @@ import { useOutletContext } from 'react-router-dom';
 import Campo from '../../components/Campo';
 import EstadoCarga from '../../components/EstadoCarga';
 import EstadoFormulario from '../../components/EstadoFormulario';
+import SeleccionRegionComuna from '../../components/SeleccionRegionComuna';
 import useCarga from '../../utils/useCarga';
 import useValidacion from '../../utils/useValidacion';
 import {
@@ -21,12 +22,18 @@ import { NOMBRES_ROL } from '../../utils/tienda';
 
 function camposUsuario(editando) {
   return {
-    nombre: { etiqueta: 'El nombre', reglas: 'requerido minimo:3 maximo:80' },
-    email: { etiqueta: 'El correo', reglas: 'requerido email' },
+    run: { etiqueta: 'El RUN', reglas: 'requerido run' },
+    nombre: { etiqueta: 'El nombre', reglas: 'requerido maximo:50' },
+    apellidos: { etiqueta: 'Los apellidos', reglas: 'requerido maximo:100' },
+    fechaNacimiento: { etiqueta: 'La fecha de nacimiento', reglas: '' },
+    email: { etiqueta: 'El correo', reglas: 'requerido email maximo:100' },
+    region: { etiqueta: 'La región', reglas: 'seleccion' },
+    comuna: { etiqueta: 'La comuna', reglas: 'seleccion' },
+    direccion: { etiqueta: 'La dirección', reglas: 'requerido maximo:300' },
     // Al crear es obligatoria; al editar, opcional.
     password: {
       etiqueta: 'La contraseña',
-      reglas: editando ? 'password maximo:72' : 'requerido password maximo:72',
+      reglas: editando ? 'password maximo:10' : 'requerido password maximo:10',
     },
     rol: { etiqueta: 'Rol', reglas: 'seleccion' },
   };
@@ -82,7 +89,9 @@ export default function AdminUsuarios() {
           <table className="table table-hover align-middle">
             <thead>
               <tr>
+                <th scope="col">RUN</th>
                 <th scope="col">Nombre</th>
+                <th scope="col">Apellidos</th>
                 <th scope="col">Correo</th>
                 <th scope="col">Rol</th>
                 <th scope="col">Estado</th>
@@ -96,7 +105,9 @@ export default function AdminUsuarios() {
                 const esUnoMismo = usuario.email === sesion.email;
                 return (
                   <tr key={usuario.id}>
+                    <td>{usuario.run}</td>
                     <td>{usuario.nombre}</td>
+                    <td>{usuario.apellidos}</td>
                     <td>{usuario.email}</td>
                     <td>{NOMBRES_ROL[usuario.rol]}</td>
                     <td>
@@ -139,8 +150,14 @@ export default function AdminUsuarios() {
 
 function FormularioUsuario({ usuario, onGuardado, onCancelar }) {
   const form = useValidacion(camposUsuario(Boolean(usuario)), null, {
+    run: usuario?.run,
     nombre: usuario?.nombre,
+    apellidos: usuario?.apellidos,
+    fechaNacimiento: usuario?.fechaNacimiento,
     email: usuario?.email,
+    region: usuario?.region,
+    comuna: usuario?.comuna,
+    direccion: usuario?.direccion,
     rol: usuario?.rol,
   });
   const [activo, setActivo] = useState(usuario ? usuario.activo : true);
@@ -149,9 +166,15 @@ function FormularioUsuario({ usuario, onGuardado, onCancelar }) {
   function guardar() {
     const v = form.valores;
     const datos = {
+      run: v.run.trim().toUpperCase(),
       nombre: v.nombre.trim(),
+      apellidos: v.apellidos.trim(),
+      fechaNacimiento: v.fechaNacimiento || null,
       email: v.email.trim(),
       password: v.password === '' ? null : v.password,
+      region: v.region,
+      comuna: v.comuna,
+      direccion: v.direccion.trim(),
       rol: v.rol,
       activo,
     };
@@ -176,13 +199,64 @@ function FormularioUsuario({ usuario, onGuardado, onCancelar }) {
       onSubmit={(evento) => form.enviar(evento, guardar)}
     >
       <div className="col-md-6">
-        <Campo etiqueta="Nombre" datos={form.campo('nombre')} disabled={guardando} />
+        <Campo
+          etiqueta="RUN"
+          datos={form.campo('run')}
+          autoComplete="off"
+          placeholder="190110222"
+          maxLength={9}
+          disabled={guardando}
+        />
+      </div>
+      <div className="col-md-6">
+        <Campo
+          etiqueta="Nombre"
+          datos={form.campo('nombre')}
+          maxLength={50}
+          disabled={guardando}
+        />
+      </div>
+      <div className="col-md-6">
+        <Campo
+          etiqueta="Apellidos"
+          datos={form.campo('apellidos')}
+          autoComplete="family-name"
+          maxLength={100}
+          disabled={guardando}
+        />
+      </div>
+      <div className="col-md-6">
+        <Campo
+          etiqueta="Fecha de nacimiento (opcional)"
+          datos={form.campo('fechaNacimiento')}
+          type="date"
+          autoComplete="bday"
+          disabled={guardando}
+        />
       </div>
       <div className="col-md-6">
         <Campo
           etiqueta="Correo electrónico"
           datos={form.campo('email')}
           autoComplete="off"
+          disabled={guardando}
+        />
+      </div>
+      <SeleccionRegionComuna
+        region={form.valores.region}
+        datosRegion={form.campo('region')}
+        datosComuna={form.campo('comuna')}
+        alCambiarRegion={() => form.limpiarCampo('comuna')}
+        deshabilitado={guardando}
+      />
+      <div className="col-12">
+        <Campo
+          etiqueta="Dirección"
+          control="textarea"
+          rows={2}
+          datos={{ ...form.campo('direccion'), contador: 300 }}
+          autoComplete="street-address"
+          maxLength={300}
           disabled={guardando}
         />
       </div>

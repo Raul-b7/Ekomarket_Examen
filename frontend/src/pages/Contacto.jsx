@@ -8,14 +8,14 @@ import EstadoFormulario from '../components/EstadoFormulario';
 import useValidacion from '../utils/useValidacion';
 
 const camposContacto = {
-  nombre: { etiqueta: 'El nombre', reglas: 'requerido soloLetras minimo:3 maximo:60' },
-  email: { etiqueta: 'El correo', reglas: 'requerido email' },
+  nombre: { etiqueta: 'El nombre', reglas: 'requerido maximo:100' },
+  email: { etiqueta: 'El correo', reglas: 'requerido email maximo:100' },
   telefono: { etiqueta: 'El teléfono', reglas: 'telefono', formato: 'telefono' },
   motivo: { etiqueta: 'Motivo de contacto', reglas: 'seleccion' },
   asunto: { etiqueta: 'El asunto', reglas: 'requerido minimo:5 maximo:80' },
   mensaje: {
-    etiqueta: 'El mensaje',
-    reglas: 'requerido minimo:20 maximo:500',
+    etiqueta: 'El comentario',
+    reglas: 'requerido maximo:500',
     contador: 500,
   },
 };
@@ -108,7 +108,7 @@ export default function Contacto() {
 
                   <div className="col-12">
                     <Campo
-                      etiqueta={<>Mensaje {obligatorio}</>}
+                      etiqueta={<>Comentario {obligatorio}</>}
                       control="textarea"
                       rows={5}
                       placeholder="Cuéntanos en qué podemos ayudarte..."

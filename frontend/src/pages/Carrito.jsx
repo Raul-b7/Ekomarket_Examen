@@ -5,33 +5,21 @@
  *   carrito            -> lista de productos guardados (estado de App)
  *   onCambiarCantidad  -> suma o resta unidades
  *   onEliminar         -> quita un producto
- *   onVaciar           -> vacía todo el carrito (al cerrar la compra)
  *   sesion             -> sesión actual { token, nombre, email, rol } o null
  *
- * "Proceder al pago" crea la boleta en el backend (POST /boletas). El backend
- * vuelve a calcular los montos y descuenta el stock; el pago sigue siendo simulado.
+ * "Proceder al pago" continúa en el checkout, donde se registra la dirección de envío.
  */
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import EncabezadoPagina from '../components/EncabezadoPagina';
 import ItemCarrito from '../components/ItemCarrito';
-import { COSTO_ENVIO, CUPONES, formatearPrecio } from '../utils/tienda';
-import { crearBoleta, mensajeDeError } from '../services/api';
+import { COSTO_ENVIO, CUPONES, formatearPrecio, redondearMonto } from '../utils/tienda';
 
-export default function Carrito({
-  carrito,
-  onCambiarCantidad,
-  onEliminar,
-  onVaciar,
-  sesion,
-}) {
+export default function Carrito({ carrito, onCambiarCantidad, onEliminar, sesion }) {
   // Estado local de esta página: el texto del cupón y el cupón aplicado.
   const [codigo, setCodigo] = useState('');
   const [cuponActivo, setCuponActivo] = useState(null);
   const [mensaje, setMensaje] = useState({ texto: '', esError: false });
-  // Boleta que devolvió el backend: mientras exista, se muestra la ventana de confirmación.
-  const [boleta, setBoleta] = useState(null);
-  const [pagando, setPagando] = useState(false);
   const [errorPago, setErrorPago] = useState('');
   const navigate = useNavigate();
 
@@ -44,14 +32,13 @@ export default function Carrito({
   }
 
   // Valores calculados en cada render a partir de las props: no necesitan estado.
-  const subtotal = carrito.reduce(
-    (total, item) => total + item.precio * item.cantidad,
-    0,
+  const subtotal = redondearMonto(
+    carrito.reduce((total, item) => total + item.precio * item.cantidad, 0),
   );
   const envio = vacio ? 0 : COSTO_ENVIO;
   // El descuento se aplica sobre los productos, no sobre el envío.
-  const rebaja = cuponActivo ? Math.round(subtotal * CUPONES[cuponActivo]) : 0;
-  const total = subtotal - rebaja + envio;
+  const rebaja = cuponActivo ? redondearMonto(subtotal * CUPONES[cuponActivo]) : 0;
+  const total = redondearMonto(subtotal - rebaja + envio);
 
   function aplicarCupon(evento) {
     evento.preventDefault();
@@ -68,7 +55,7 @@ export default function Carrito({
       });
       return;
     }
-    if (CUPONES[texto] === undefined) {
+    if (!Object.prototype.hasOwnProperty.call(CUPONES, texto)) {
       setCuponActivo(null);
       setMensaje({ texto: `El cupón "${texto}" no es válido.`, esError: true });
       return;
@@ -83,9 +70,12 @@ export default function Carrito({
 
   function procederAlPago() {
     setErrorPago('');
-    // Sin sesión: primero hay que entrar; después del login se vuelve aquí.
+    const rutaCheckout = cuponActivo
+      ? `/checkout?cupon=${encodeURIComponent(cuponActivo)}`
+      : '/checkout';
+
     if (!sesion) {
-      navigate('/login', { state: { desde: '/carrito' } });
+      navigate('/login', { state: { desde: rutaCheckout } });
       return;
     }
     if (sesion.rol !== 'CLIENTE') {
@@ -93,17 +83,7 @@ export default function Carrito({
       return;
     }
 
-    setPagando(true);
-    const items = carrito.map((item) => ({
-      productoId: item.id,
-      cantidad: item.cantidad,
-    }));
-    crearBoleta(items, cuponActivo)
-      .then(setBoleta)
-      .catch((error) =>
-        setErrorPago(mensajeDeError(error, 'No se pudo completar la compra.')),
-      )
-      .finally(() => setPagando(false));
+    navigate(rutaCheckout);
   }
 
   return (
@@ -189,10 +169,10 @@ export default function Carrito({
                 <button
                   type="button"
                   className="btn btn-success w-100 mb-2"
-                  disabled={vacio || pagando}
+                  disabled={vacio}
                   onClick={procederAlPago}
                 >
-                  {pagando ? 'Procesando compra...' : 'Proceder al pago'}
+                  Proceder al pago
                 </button>
                 {!sesion && !vacio && (
                   <p className="small text-muted mb-2">
@@ -212,46 +192,6 @@ export default function Carrito({
           </div>
         </div>
       </section>
-
-      {/* Ventana de confirmación: se dibuja solo cuando el backend devolvió la boleta. */}
-      {boleta && (
-        <>
-          {/* <dialog open> con las clases del modal de Bootstrap; p-0, m-0, border-0 y
-              bg-transparent quitan los estilos que el navegador le da por defecto. */}
-          <dialog
-            open
-            className="modal d-block p-0 m-0 border-0 bg-transparent"
-            aria-modal="true"
-            aria-labelledby="titulo-compra"
-          >
-            <div className="modal-dialog modal-dialog-centered">
-              <div className="modal-content text-center">
-                <div className="modal-body p-4">
-                  <h2 id="titulo-compra" className="h4 text-success">
-                    ¡Compra realizada!
-                  </h2>
-                  <p className="mb-1">
-                    Boleta N° <strong id="numero-boleta">{boleta.numero}</strong>
-                  </p>
-                  <p className="mb-1">
-                    Total pagado:{' '}
-                    <strong id="total-boleta">{formatearPrecio(boleta.total)}</strong>
-                  </p>
-                  <p className="small text-muted mb-3">
-                    Pago simulado. ¡Gracias por comprar con nosotros!
-                  </p>
-                  {/* Única salida: vacía el carrito y vuelve a la tienda. */}
-                  <Link to="/productos" className="btn btn-success" onClick={onVaciar}>
-                    Volver a los productos
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </dialog>
-          {/* Fondo oscuro detrás de la ventana. */}
-          <div className="modal-backdrop show"></div>
-        </>
-      )}
     </main>
   );
 }

@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App.jsx';
+import { api } from '../services/api';
 import { CLAVE_CARRITO, CLAVE_SESION } from '../utils/tienda';
 
 function renderEn(ruta) {
@@ -59,6 +60,50 @@ describe('App', () => {
 
     expect(screen.getByRole('link', { name: 'Carrito (3)' })).toBeTruthy();
     expect(screen.getByText('Hola, Administrador')).toBeTruthy();
+  });
+
+  it('renueva la sesión antes de que venza el token', async () => {
+    jasmine.clock().install();
+    let vista;
+    try {
+      const exp = Math.floor((Date.now() + 120_000) / 1000);
+      const segmento = btoa(JSON.stringify({ exp }))
+        .replace(/=/g, '')
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_');
+      const token = `encabezado.${segmento}.firma`;
+      localStorage.setItem(
+        CLAVE_SESION,
+        JSON.stringify({
+          token,
+          email: 'admin@duoc.cl',
+          nombre: 'Administrador',
+          rol: 'ADMIN',
+        }),
+      );
+      spyOn(api, 'post').and.returnValue(
+        Promise.resolve({
+          data: {
+            token: 'token-renovado',
+            email: 'admin@duoc.cl',
+            nombre: 'Administrador',
+            rol: 'ADMIN',
+          },
+        }),
+      );
+
+      vista = renderEn('/');
+      await act(async () => {
+        jasmine.clock().tick(60_000);
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(api.post).toHaveBeenCalledWith('/auth/refresh');
+    } finally {
+      vista?.unmount();
+      jasmine.clock().uninstall();
+    }
   });
 
   it('descarta la sesión del antiguo login falso (sin token)', () => {

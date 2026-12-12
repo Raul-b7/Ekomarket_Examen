@@ -99,7 +99,7 @@ export default function Inicio() {
                 </p>
                 {/* Corregido: en el original este enlace llevaba al artículo de residuos. */}
                 <Link
-                  to="/blog#articulo-reducir-plastico"
+                  to="/blog/articulo-reducir-plastico"
                   className="btn btn-outline-success"
                 >
                   Leer más
@@ -121,7 +121,7 @@ export default function Inicio() {
                 </p>
                 {/* Corregido: en el original llevaba al artículo de productos ecológicos. */}
                 <Link
-                  to="/blog#articulo-cruelty-free"
+                  to="/blog/articulo-cruelty-free"
                   className="btn btn-outline-success"
                 >
                   Leer más

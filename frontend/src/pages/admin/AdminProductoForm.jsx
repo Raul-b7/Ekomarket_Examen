@@ -20,9 +20,11 @@ import {
 const camposProducto = {
   nombre: { etiqueta: 'El nombre', reglas: 'requerido minimo:3 maximo:100' },
   slug: { etiqueta: 'El slug', reglas: 'requerido slug maximo:100' },
+  codigo: { etiqueta: 'El código', reglas: 'requerido minimo:3' },
   descripcion: { etiqueta: 'La descripción', reglas: 'maximo:500', contador: 500 },
-  precio: { etiqueta: 'El precio', reglas: 'requerido entero' },
+  precio: { etiqueta: 'El precio', reglas: 'requerido decimal' },
   stock: { etiqueta: 'El stock', reglas: 'requerido entero' },
+  stockCritico: { etiqueta: 'El stock crítico', reglas: 'entero minimo:0' },
   categoriaId: { etiqueta: 'Categoría', reglas: 'seleccion' },
   imagen: { etiqueta: 'La imagen', reglas: 'maximo:200' },
   alt: { etiqueta: 'El texto alternativo', reglas: 'maximo:150' },
@@ -75,9 +77,11 @@ function FormularioProducto({ categorias, producto }) {
     const datos = {
       nombre: v.nombre.trim(),
       slug: v.slug.trim(),
+      codigo: v.codigo.trim(),
       descripcion: v.descripcion.trim(),
-      precio: Number(v.precio),
+      precio: Number(v.precio.trim().replace(',', '.')),
       stock: Number(v.stock),
+      stockCritico: v.stockCritico.trim() === '' ? null : Number(v.stockCritico),
       categoriaId: v.categoriaId,
       imagen: v.imagen.trim(),
       alt: v.alt.trim(),
@@ -123,6 +127,13 @@ function FormularioProducto({ categorias, producto }) {
           disabled={guardando}
         />
       </div>
+      <div className="col-md-6">
+        <Campo
+          etiqueta="Código del producto (mínimo 3 caracteres)"
+          datos={form.campo('codigo')}
+          disabled={guardando}
+        />
+      </div>
       <div className="col-12">
         <Campo
           etiqueta="Descripción"
@@ -136,7 +147,8 @@ function FormularioProducto({ categorias, producto }) {
         <Campo
           etiqueta="Precio (CLP)"
           datos={form.campo('precio')}
-          inputMode="numeric"
+          inputMode="decimal"
+          placeholder="7990,50"
           disabled={guardando}
         />
       </div>
@@ -144,6 +156,14 @@ function FormularioProducto({ categorias, producto }) {
         <Campo
           etiqueta="Stock"
           datos={form.campo('stock')}
+          inputMode="numeric"
+          disabled={guardando}
+        />
+      </div>
+      <div className="col-md-4">
+        <Campo
+          etiqueta="Stock crítico (opcional)"
+          datos={form.campo('stockCritico')}
           inputMode="numeric"
           disabled={guardando}
         />

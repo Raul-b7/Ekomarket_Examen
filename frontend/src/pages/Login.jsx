@@ -17,7 +17,7 @@ import { iniciarSesion, mensajeDeError } from '../services/api';
 import { destinoTrasLogin } from '../utils/tienda';
 
 const camposLogin = {
-  email: { etiqueta: 'El correo', reglas: 'requerido email' },
+  email: { etiqueta: 'El correo', reglas: 'requerido email maximo:100' },
   password: { etiqueta: 'La contraseña', reglas: 'requerido password' },
 };
 

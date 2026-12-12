@@ -54,6 +54,7 @@ export default function AdminProductos() {
             <thead>
               <tr>
                 <th scope="col">Nombre</th>
+                <th scope="col">Código</th>
                 <th scope="col">Categoría</th>
                 <th scope="col" className="text-end">
                   Precio
@@ -70,12 +71,22 @@ export default function AdminProductos() {
               {productos.map((producto) => (
                 <tr key={producto.id}>
                   <td>{producto.nombre}</td>
+                  <td>{producto.codigo}</td>
                   <td>{producto.categoriaNombre || '—'}</td>
                   <td className="text-end">{formatearPrecio(producto.precio)}</td>
                   <td className="text-end">
                     <span className={producto.stock === 0 ? 'badge text-bg-danger' : ''}>
                       {producto.stock}
                     </span>
+                    {Number.isInteger(producto.stockCritico) &&
+                      producto.stock <= producto.stockCritico && (
+                        <output
+                          className="badge text-bg-warning ms-1"
+                          aria-label="Alerta de stock crítico"
+                        >
+                          Stock crítico
+                        </output>
+                      )}
                   </td>
                   <td className="text-end text-nowrap">
                     <Link

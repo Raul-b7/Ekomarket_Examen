@@ -97,6 +97,15 @@ export default function useValidacion(config, mensajeExito, iniciales = {}) {
     }
   }
 
+  function limpiarCampo(id) {
+    setValores((anterior) => ({ ...anterior, [id]: '' }));
+    setRevision((anterior) => {
+      const copia = { ...anterior };
+      delete copia[id];
+      return copia;
+    });
+  }
+
   // Aplica la corrección sugerida ("¿Quisiste decir ...?") con un clic.
   function aplicarSugerencia(id) {
     const sugerencia = revision[id]?.sugerencia;
@@ -184,6 +193,7 @@ export default function useValidacion(config, mensajeExito, iniciales = {}) {
     setAviso,
     marcarInvalidos,
     cambiarValor,
+    limpiarCampo,
     enfocar,
   };
 }

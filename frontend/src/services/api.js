@@ -63,8 +63,8 @@ const datos = (promesa) => promesa.then((respuesta) => respuesta.data);
 // Autenticación
 export const iniciarSesion = (email, password) =>
   datos(api.post('/auth/login', { email, password }));
-export const registrarCliente = (nombre, email, password) =>
-  datos(api.post('/auth/registro', { nombre, email, password }));
+export const renovarSesion = () => datos(api.post('/auth/refresh'));
+export const registrarCliente = (usuario) => datos(api.post('/auth/registro', usuario));
 
 // Catálogo (público)
 export const obtenerProductos = () => datos(api.get('/productos'));
@@ -89,7 +89,7 @@ export const actualizarUsuario = (id, usuario) =>
 export const eliminarUsuario = (id) => datos(api.delete(`/usuarios/${id}`));
 
 // Boletas (órdenes)
-export const crearBoleta = (items, cupon) =>
-  datos(api.post('/boletas', { items, cupon }));
+export const crearBoleta = (items, cupon, direccionEnvio) =>
+  datos(api.post('/boletas', { items, cupon, direccionEnvio }));
 export const obtenerBoletas = () => datos(api.get('/boletas'));
 export const obtenerBoleta = (id) => datos(api.get(`/boletas/${id}`));

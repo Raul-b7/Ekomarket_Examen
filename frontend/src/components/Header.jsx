@@ -28,6 +28,9 @@ export default function Header({
   const enlaces = [
     ['/', 'Inicio'],
     ['/productos', 'Productos'],
+    ['/categorias', 'Categorías'],
+    ['/ofertas', 'Ofertas'],
+    ['/nosotros', 'Nosotros'],
     ['/blog', 'Blog'],
     ['/contacto', 'Contacto'],
   ];

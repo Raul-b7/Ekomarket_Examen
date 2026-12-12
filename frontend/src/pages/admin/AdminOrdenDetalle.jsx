@@ -30,6 +30,12 @@ export default function AdminOrdenDetalle() {
                   ? `${boleta.usuarioNombre} (${boleta.usuarioEmail})`
                   : 'Usuario eliminado'}
               </dd>
+              {boleta.direccionEnvio && (
+                <>
+                  <dt className="col-sm-3">Dirección de envío</dt>
+                  <dd className="col-sm-9">{boleta.direccionEnvio}</dd>
+                </>
+              )}
               <dt className="col-sm-3">Estado</dt>
               <dd className="col-sm-9">
                 {boleta.estado === 'PAGADA' ? 'Pagada' : 'Anulada'}

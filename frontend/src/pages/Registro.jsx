@@ -11,14 +11,21 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import EncabezadoPagina from '../components/EncabezadoPagina';
 import Campo from '../components/Campo';
 import EstadoFormulario from '../components/EstadoFormulario';
+import SeleccionRegionComuna from '../components/SeleccionRegionComuna';
 import useValidacion from '../utils/useValidacion';
 import { iniciarSesion, mensajeDeError, registrarCliente } from '../services/api';
 import { destinoTrasLogin } from '../utils/tienda';
 
 const camposRegistro = {
-  nombre: { etiqueta: 'El nombre', reglas: 'requerido soloLetras minimo:3 maximo:80' },
-  email: { etiqueta: 'El correo', reglas: 'requerido email' },
-  password: { etiqueta: 'La contraseña', reglas: 'requerido password maximo:72' },
+  run: { etiqueta: 'El RUN', reglas: 'requerido run' },
+  nombre: { etiqueta: 'El nombre', reglas: 'requerido maximo:50' },
+  apellidos: { etiqueta: 'Los apellidos', reglas: 'requerido maximo:100' },
+  fechaNacimiento: { etiqueta: 'La fecha de nacimiento', reglas: '' },
+  email: { etiqueta: 'El correo', reglas: 'requerido email maximo:100' },
+  password: { etiqueta: 'La contraseña', reglas: 'requerido password maximo:10' },
+  region: { etiqueta: 'La región', reglas: 'seleccion' },
+  comuna: { etiqueta: 'La comuna', reglas: 'seleccion' },
+  direccion: { etiqueta: 'La dirección', reglas: 'requerido maximo:300' },
   confirmacion: { etiqueta: 'La confirmación', reglas: 'requerido' },
 };
 
@@ -38,7 +45,8 @@ export default function Registro({ onIniciarSesion }) {
   }, [destino, navigate]);
 
   function registrar() {
-    const { nombre, email, password, confirmacion } = form.valores;
+    const valores = form.valores;
+    const { email, password, confirmacion } = valores;
 
     if (password !== confirmacion) {
       form.setAviso({ texto: 'Las contraseñas no coinciden.', tipo: 'danger' });
@@ -48,7 +56,17 @@ export default function Registro({ onIniciarSesion }) {
     }
 
     setEnviando(true);
-    registrarCliente(nombre.trim(), email.trim(), password)
+    registrarCliente({
+      run: valores.run.trim().toUpperCase(),
+      nombre: valores.nombre.trim(),
+      apellidos: valores.apellidos.trim(),
+      fechaNacimiento: valores.fechaNacimiento || null,
+      email: email.trim(),
+      password,
+      region: valores.region,
+      comuna: valores.comuna,
+      direccion: valores.direccion.trim(),
+    })
       .then(() => iniciarSesion(email.trim(), password))
       .then((nuevaSesion) => {
         onIniciarSesion(nuevaSesion);
@@ -96,19 +114,65 @@ export default function Registro({ onIniciarSesion }) {
                 >
                   <div className="col-12">
                     <Campo
-                      etiqueta="Nombre"
-                      datos={form.campo('nombre')}
-                      autoComplete="name"
-                      placeholder="Ana Pérez"
+                      etiqueta="RUN"
+                      datos={form.campo('run')}
+                      autoComplete="off"
+                      placeholder="190110222"
+                      maxLength={9}
                       disabled={bloqueado}
                     />
                   </div>
-                  <div className="col-12">
+                  <div className="col-12 col-md-6">
+                    <Campo
+                      etiqueta="Nombre"
+                      datos={form.campo('nombre')}
+                      autoComplete="name"
+                      maxLength={50}
+                      disabled={bloqueado}
+                    />
+                  </div>
+                  <div className="col-12 col-md-6">
+                    <Campo
+                      etiqueta="Apellidos"
+                      datos={form.campo('apellidos')}
+                      autoComplete="family-name"
+                      maxLength={100}
+                      disabled={bloqueado}
+                    />
+                  </div>
+                  <div className="col-12 col-md-6">
+                    <Campo
+                      etiqueta="Fecha de nacimiento (opcional)"
+                      datos={form.campo('fechaNacimiento')}
+                      type="date"
+                      autoComplete="bday"
+                      disabled={bloqueado}
+                    />
+                  </div>
+                  <div className="col-12 col-md-6">
                     <Campo
                       etiqueta="Correo electrónico"
                       datos={form.campo('email')}
                       autoComplete="email"
                       placeholder="nombre@gmail.com"
+                      disabled={bloqueado}
+                    />
+                  </div>
+                  <SeleccionRegionComuna
+                    region={form.valores.region}
+                    datosRegion={form.campo('region')}
+                    datosComuna={form.campo('comuna')}
+                    alCambiarRegion={() => form.limpiarCampo('comuna')}
+                    deshabilitado={bloqueado}
+                  />
+                  <div className="col-12">
+                    <Campo
+                      etiqueta="Dirección"
+                      control="textarea"
+                      rows={2}
+                      datos={{ ...form.campo('direccion'), contador: 300 }}
+                      autoComplete="street-address"
+                      maxLength={300}
                       disabled={bloqueado}
                     />
                   </div>
@@ -120,9 +184,7 @@ export default function Registro({ onIniciarSesion }) {
                       autoComplete="new-password"
                       disabled={bloqueado}
                     />
-                    <div className="form-text">
-                      Mínimo 8 caracteres, con al menos una letra y un número.
-                    </div>
+                    <div className="form-text">Entre 4 y 10 caracteres.</div>
                   </div>
                   <div className="col-12">
                     <Campo

@@ -32,6 +32,20 @@ describe('Componente Header', () => {
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   });
 
+  it('incluye enlaces a las nuevas secciones de la tienda', () => {
+    renderHeader();
+
+    expect(screen.getByRole('link', { name: 'Categorías' }).getAttribute('href')).toBe(
+      '/categorias',
+    );
+    expect(screen.getByRole('link', { name: 'Ofertas' }).getAttribute('href')).toBe(
+      '/ofertas',
+    );
+    expect(screen.getByRole('link', { name: 'Nosotros' }).getAttribute('href')).toBe(
+      '/nosotros',
+    );
+  });
+
   it('con sesión saluda y permite cerrarla', () => {
     const onCerrarSesion = jasmine.createSpy('onCerrarSesion');
     renderHeader({

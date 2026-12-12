@@ -8,9 +8,11 @@
  * Si stock es 0, el botón queda deshabilitado con el texto "Sin stock".
  */
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { formatearPrecio } from '../utils/tienda';
 
 export default function ProductoCard({
+  id,
   nombre,
   descripcion,
   precio,
@@ -44,7 +46,18 @@ export default function ProductoCard({
     <div className="card h-100 shadow-sm">
       <img src={imagen} className="card-img-top img-fluid p-4" alt={alt || nombre} />
       <div className="card-body d-flex flex-column">
-        <h3 className="card-title h5">{nombre}</h3>
+        <h3 className="card-title h5">
+          {id ? (
+            <Link
+              to={`/productos/${id}`}
+              className="link-body-emphasis text-decoration-none"
+            >
+              {nombre}
+            </Link>
+          ) : (
+            nombre
+          )}
+        </h3>
         <p className="card-text">{descripcion}</p>
         <p className="card-text fw-bold mt-auto">{formatearPrecio(precio)}</p>
         <button

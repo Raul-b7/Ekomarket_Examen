@@ -20,8 +20,11 @@ const DOMINIOS_CONOCIDOS = [
   'yahoo.com',
   'icloud.com',
   'live.cl',
+  'duoc.cl',
+  'profesor.duoc.cl',
   'duocuc.cl',
 ];
+const DOMINIOS_PERMITIDOS = ['duoc.cl', 'profesor.duoc.cl', 'gmail.com'];
 
 // Distancia de Levenshtein: cuántas letras hay que cambiar para pasar de a a b.
 // Se usa para saber si "gmail.con" se parece lo suficiente a "gmail.com".
@@ -100,6 +103,13 @@ const REGLAS = {
   email: function (valor, parametro, etiqueta) {
     const texto = valor.trim();
 
+    if (texto.length > 100) {
+      return {
+        valido: false,
+        mensaje: etiqueta + ' no puede superar los 100 caracteres.',
+      };
+    }
+
     if (!texto.includes('@')) {
       return {
         valido: false,
@@ -116,12 +126,20 @@ const REGLAS = {
 
     // El formato es correcto, pero el dominio puede tener un error de tipeo.
     const partes = texto.split('@');
-    const correccion = dominioParecido(partes[1].toLowerCase());
+    const dominio = partes[1].toLowerCase();
+    const correccion = dominioParecido(dominio);
 
-    if (correccion) {
+    if (correccion && DOMINIOS_PERMITIDOS.includes(correccion)) {
       return {
         valido: true,
         sugerencia: partes[0] + '@' + correccion,
+      };
+    }
+
+    if (!DOMINIOS_PERMITIDOS.includes(dominio)) {
+      return {
+        valido: false,
+        mensaje: etiqueta + ' debe terminar en @duoc.cl, @profesor.duoc.cl o @gmail.com.',
       };
     }
 
@@ -177,6 +195,23 @@ const REGLAS = {
     return { valido: true };
   },
 
+  run: function (valor, parametro, etiqueta) {
+    const texto = valor.trim().toUpperCase();
+    if (!/^\d{6,8}[0-9K]$/.test(texto)) {
+      return {
+        valido: false,
+        mensaje: etiqueta + ' debe tener entre 7 y 9 caracteres, sin puntos ni guion.',
+      };
+    }
+
+    const cuerpo = texto.slice(0, -1);
+    if (digitoVerificador(cuerpo) !== texto.slice(-1)) {
+      return { valido: false, mensaje: 'El dígito verificador del RUN no es válido.' };
+    }
+
+    return { valido: true };
+  },
+
   soloLetras: function (valor, parametro, etiqueta) {
     if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'-]+$/.test(valor.trim())) {
       return { valido: false, mensaje: etiqueta + ' solo puede contener letras.' };
@@ -222,23 +257,21 @@ const REGLAS = {
     return { valido: true };
   },
 
-  // Contraseña: al menos 8 caracteres, con una letra y un número. Solo revisa
-  // la forma de lo escrito; quién tiene acceso lo decide la sesión.
+  // La contraseña debe respetar el rango definido para el examen.
   password: function (valor, parametro, etiqueta) {
-    if (valor.length < 8) {
+    if (valor.length < 4) {
       return {
         valido: false,
         mensaje:
-          etiqueta + ' debe tener al menos 8 caracteres (llevas ' + valor.length + ').',
+          etiqueta + ' debe tener al menos 4 caracteres (llevas ' + valor.length + ').',
       };
     }
 
-    if (!/[a-zA-ZáéíóúñÁÉÍÓÚÑ]/.test(valor)) {
-      return { valido: false, mensaje: etiqueta + ' debe incluir al menos una letra.' };
-    }
-
-    if (!/[0-9]/.test(valor)) {
-      return { valido: false, mensaje: etiqueta + ' debe incluir al menos un número.' };
+    if (valor.length > 10) {
+      return {
+        valido: false,
+        mensaje: etiqueta + ' no puede superar los 10 caracteres.',
+      };
     }
 
     return { valido: true };
@@ -263,6 +296,18 @@ const REGLAS = {
       return {
         valido: false,
         mensaje: etiqueta + ' debe ser un número entero, sin puntos ni signos.',
+      };
+    }
+    return { valido: true };
+  },
+
+  decimal: function (valor, parametro, etiqueta) {
+    const normalizado = valor.trim().replace(',', '.');
+    if (!/^\d+(\.\d{1,2})?$/.test(normalizado)) {
+      return {
+        valido: false,
+        mensaje:
+          etiqueta + ' debe ser un número igual o mayor que 0, con hasta 2 decimales.',
       };
     }
     return { valido: true };

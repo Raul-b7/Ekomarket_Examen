@@ -14,11 +14,19 @@ import Footer from './components/Footer';
 import RutaProtegida from './components/RutaProtegida';
 import Inicio from './pages/Inicio';
 import Productos from './pages/Productos';
+import DetalleProducto from './pages/DetalleProducto';
+import Categorias from './pages/Categorias';
+import Ofertas from './pages/Ofertas';
+import Nosotros from './pages/Nosotros';
 import Blog from './pages/Blog';
+import DetalleBlog from './pages/DetalleBlog';
 import Contacto from './pages/Contacto';
 import Login from './pages/Login';
 import Registro from './pages/Registro';
 import Carrito from './pages/Carrito';
+import Checkout from './pages/Checkout';
+import CompraExitosa from './pages/CompraExitosa';
+import CompraFallida from './pages/CompraFallida';
 import PanelAdmin from './pages/admin/PanelAdmin';
 import AdminProductos from './pages/admin/AdminProductos';
 import AdminProductoDetalle from './pages/admin/AdminProductoDetalle';
@@ -27,7 +35,7 @@ import AdminCategorias from './pages/admin/AdminCategorias';
 import AdminUsuarios from './pages/admin/AdminUsuarios';
 import AdminOrdenes from './pages/admin/AdminOrdenes';
 import AdminOrdenDetalle from './pages/admin/AdminOrdenDetalle';
-import { registrarSesionInvalida } from './services/api';
+import { registrarSesionInvalida, renovarSesion } from './services/api';
 import {
   CLAVE_CARRITO,
   CLAVE_SESION,
@@ -38,6 +46,7 @@ import {
   guardar,
   leerGuardado,
 } from './utils/tienda';
+import { demoraHastaRenovacion } from './utils/jwt';
 
 export default function App() {
   // El valor inicial se lee de localStorage, así el carrito sobrevive a una recarga.
@@ -63,6 +72,26 @@ export default function App() {
     registrarSesionInvalida(() => setSesion(null));
     return () => registrarSesionInvalida(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!sesion?.token) return;
+    const demora = demoraHastaRenovacion(sesion.token);
+    if (demora === null) return;
+
+    let temporizador;
+    function renovar() {
+      renovarSesion()
+        .then(setSesion)
+        .catch((error) => {
+          if (error.response?.status !== 401) {
+            temporizador = setTimeout(renovar, 30_000);
+          }
+        });
+    }
+
+    temporizador = setTimeout(renovar, demora);
+    return () => clearTimeout(temporizador);
+  }, [sesion]);
 
   // Modo oscuro: Bootstrap 5.3 cambia todos sus colores con data-bs-theme="dark" en <html>.
   const [oscuro, setOscuro] = useState(
@@ -154,7 +183,15 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Inicio />} />
         <Route path="/productos" element={<Productos onAgregar={agregarAlCarrito} />} />
+        <Route
+          path="/productos/:id"
+          element={<DetalleProducto onAgregar={agregarAlCarrito} />}
+        />
+        <Route path="/categorias" element={<Categorias />} />
+        <Route path="/ofertas" element={<Ofertas onAgregar={agregarAlCarrito} />} />
+        <Route path="/nosotros" element={<Nosotros />} />
         <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:id" element={<DetalleBlog />} />
         <Route path="/contacto" element={<Contacto />} />
         <Route
           path="/login"
@@ -168,11 +205,20 @@ export default function App() {
               carrito={carrito}
               onCambiarCantidad={cambiarCantidad}
               onEliminar={eliminarDelCarrito}
-              onVaciar={vaciarCarrito}
               sesion={sesion}
             />
           }
         />
+        <Route
+          path="/checkout"
+          element={
+            <RutaProtegida sesion={sesion} roles={['CLIENTE']} redirigirA="/carrito">
+              <Checkout carrito={carrito} sesion={sesion} onVaciar={vaciarCarrito} />
+            </RutaProtegida>
+          }
+        />
+        <Route path="/compra-exitosa" element={<CompraExitosa />} />
+        <Route path="/compra-fallida" element={<CompraFallida />} />
 
         {/* Panel: ADMIN y VENDEDOR. Las pestañas solo de ADMIN tienen su propia protección. */}
         <Route

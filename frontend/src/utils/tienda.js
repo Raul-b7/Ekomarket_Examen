@@ -31,7 +31,17 @@ export const NOMBRES_ROL = {
 
 // Convierte 20450 en "$20.450".
 export function formatearPrecio(valor) {
-  return '$' + valor.toLocaleString('es-CL');
+  return (
+    '$' +
+    valor.toLocaleString('es-CL', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    })
+  );
+}
+
+export function redondearMonto(valor) {
+  return Math.round((valor + Number.EPSILON) * 100) / 100;
 }
 
 // Una sesión sirve solo si trae el token del backend (las antiguas del login falso no).
