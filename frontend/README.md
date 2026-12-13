@@ -22,8 +22,8 @@ Proyecto de la asignatura **DSY1104 Desarrollo Fullstack II** (DuocUC), Entrega 
 ## Instalación
 
 ```bash
-git clone https://github.com/Raul-b7/Ekomarket_React.git
-cd Ekomarket_React
+git clone https://github.com/Raul-b7/Ekomarket_Examen.git
+cd Ekomarket_Examen/frontend
 npm install
 npm run dev
 ```
@@ -97,11 +97,10 @@ Las cuentas de demostración de cada rol se crean en el backend (variables `SEED
 
 El reporte de cobertura queda en `coverage/html/index.html`.
 
-## Repositorio backend
+## Backend
 
-La API Spring Boot se mantiene en el repositorio
-[Raul-b7/ecomarket-backend](https://github.com/Raul-b7/ecomarket-backend). Inicia ese backend
-antes de usar las funciones que consumen la API.
+La API Spring Boot está en la carpeta [`backend/`](../backend) de este mismo
+repositorio. Inicia ese backend antes de usar las funciones que consumen la API.
 
 ## Estructura
 

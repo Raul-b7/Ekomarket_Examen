@@ -2,7 +2,7 @@
 
 API REST de **EcoMarket**, tienda de productos ecológicos y sostenibles. Gestiona productos, categorías, usuarios y compras (boletas), con autenticación **JWT** y tres roles: **ADMIN**, **VENDEDOR** y **CLIENTE**.
 
-Proyecto de la asignatura **DSY1104 Desarrollo Fullstack II** (DuocUC), Entrega 3. El frontend en React está en el repositorio [Ekomarket_React](https://github.com/Raul-b7/Ekomarket_React).
+Proyecto de la asignatura **DSY1104 Desarrollo Fullstack II** (DuocUC), Entrega 3. El frontend en React está en la carpeta [`frontend/`](../frontend) de este mismo repositorio.
 
 ## Tecnologías
 
@@ -44,8 +44,8 @@ Las credenciales **no se suben a GitHub**. Copia `.env.example` como `.env` en l
 ## Cómo ejecutar
 
 ```bash
-git clone https://github.com/Raul-b7/ecomarket-backend.git
-cd ecomarket-backend
+git clone https://github.com/Raul-b7/Ekomarket_Examen.git
+cd Ekomarket_Examen/backend
 # crear el archivo .env (ver la sección anterior)
 
 # Windows

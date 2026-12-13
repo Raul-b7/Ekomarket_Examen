@@ -33,8 +33,5 @@ Thumbs.db
 # Vault local (cerebro del proyecto), no se sube al repo
 vault/
 
-# Configuración local de la vista previa
-.claude/
-
 # Respaldo comprimido local del proyecto, no se sube al repo
 *.zip

@@ -1,0 +1,16 @@
+{
+  "folders": [
+    { "name": "Frontend (React)", "path": "frontend" },
+    { "name": "Backend (Spring Boot)", "path": "backend" }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/target": true
+    },
+    "search.exclude": {
+      "**/dist": true,
+      "**/coverage": true
+    }
+  }
+}
