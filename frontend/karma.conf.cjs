@@ -32,8 +32,9 @@ module.exports = function (config) {
                   [
                     'istanbul',
                     {
-                      include: ['src/components/**/*.jsx'],
-                      exclude: ['**/*.spec.jsx'],
+                      // Mide todo el código propio (componentes, páginas, utils y servicios).
+                      include: ['src/**/*.js', 'src/**/*.jsx'],
+                      exclude: ['**/*.spec.jsx', 'src/main.jsx', 'src/data/**'],
                     },
                   ],
                 ],
