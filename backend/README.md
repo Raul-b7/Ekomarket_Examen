@@ -32,12 +32,12 @@ Las credenciales **no se suben a GitHub**. Copia `.env.example` como `.env` en l
 | `MONGO_URI`               | Conexión a MongoDB Atlas                                          | `mongodb+srv://USUARIO:CLAVE@cluster0.xxxxx.mongodb.net/` |
 | `JWT_SECRET`              | Clave con la que se firman los tokens (mínimo 32 caracteres)     | una frase larga y aleatoria                            |
 | `JWT_EXPIRACION_MINUTOS`  | Duración del token (opcional, por defecto 120)                   | `120`                                                  |
-| `SEED_ADMIN_EMAIL`        | Correo del usuario ADMIN de demostración                         | `admin@ejemplo.cl`                                     |
-| `SEED_ADMIN_PASSWORD`     | Contraseña del usuario ADMIN de demostración                     | —                                                      |
-| `SEED_VENDEDOR_EMAIL`     | Correo del usuario VENDEDOR de demostración                      | `vendedor@ejemplo.cl`                                  |
-| `SEED_VENDEDOR_PASSWORD`  | Contraseña del usuario VENDEDOR de demostración                  | —                                                      |
-| `SEED_CLIENTE_EMAIL`      | Correo del usuario CLIENTE de demostración                       | `cliente@ejemplo.cl`                                   |
-| `SEED_CLIENTE_PASSWORD`   | Contraseña del usuario CLIENTE de demostración                   | —                                                      |
+| `SEED_ADMIN_EMAIL`        | Correo del usuario ADMIN de demostración                         | `admin.ekomarket@gmail.com`                                     |
+| `SEED_ADMIN_PASSWORD`     | Contraseña del usuario ADMIN de demostración                     | 4 a 10 caracteres                                                      |
+| `SEED_VENDEDOR_EMAIL`     | Correo del usuario VENDEDOR de demostración                      | `vendedor.ekomarket@gmail.com`                                  |
+| `SEED_VENDEDOR_PASSWORD`  | Contraseña del usuario VENDEDOR de demostración                  | 4 a 10 caracteres                                                      |
+| `SEED_CLIENTE_EMAIL`      | Correo del usuario CLIENTE de demostración                       | `cliente.ekomarket@gmail.com`                                   |
+| `SEED_CLIENTE_PASSWORD`   | Contraseña del usuario CLIENTE de demostración                   | 4 a 10 caracteres                                                      |
 
 > Si la clave de MongoDB tiene caracteres especiales (`@`, `:`, `/`, `#`…), deben ir codificados en la URI (por ejemplo `@` → `%40`).
 

@@ -85,7 +85,7 @@ Respuesta **201**:
   "fecha": "2026-11-30T18:24:39.780Z",
   "usuarioId": "6b0dbdeba20b46fa17b7f744",
   "usuarioNombre": "Cliente EcoMarket",
-  "usuarioEmail": "cliente@ejemplo.cl",
+  "usuarioEmail": "cliente.ekomarket@gmail.com",
   "subtotal": 19470.00,
   "descuento": 1947.00,
   "cupon": "ECO10",
