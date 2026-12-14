@@ -49,7 +49,6 @@ public class CategoriaService {
         return CategoriaResponse.de(categoriaRepository.save(categoria));
     }
 
-    /** No se puede borrar una categoría que todavía tiene productos. */
     public void eliminar(String id) {
         Categoria categoria = buscar(id);
         if (productoRepository.existsByCategoriaId(id)) {

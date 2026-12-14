@@ -1,4 +1,3 @@
-/** Detalle de un producto en el panel (ADMIN y VENDEDOR). Solo ADMIN ve "Editar". */
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import EstadoCarga from '../../components/EstadoCarga';
 import useCarga from '../../utils/useCarga';

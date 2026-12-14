@@ -1,11 +1,3 @@
-/**
- * Panel de administración (/admin). Muestra pestañas según el rol:
- *   ADMIN    -> Productos, Categorías, Usuarios y Órdenes (todo).
- *   VENDEDOR -> solo Productos y Órdenes, en modo lectura.
- * El contenido de cada pestaña se dibuja en <Outlet>, que recibe la sesión por contexto.
- *
- * Props: sesion -> { token, nombre, email, rol }
- */
 import { NavLink, Outlet } from 'react-router-dom';
 import EncabezadoPagina from '../../components/EncabezadoPagina';
 import { NOMBRES_ROL } from '../../utils/tienda';

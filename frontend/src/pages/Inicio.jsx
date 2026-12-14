@@ -1,8 +1,6 @@
-/** Página de inicio (antes index.html). */
 import { Link } from 'react-router-dom';
 import CategoriaDestacada from '../components/CategoriaDestacada';
 
-// Los 3 bloques de categoría como datos: así se dibujan con un solo componente.
 const categorias = [
   {
     nombre: 'Hogar Sustentable',
@@ -75,7 +73,6 @@ export default function Inicio() {
         </div>
       </div>
 
-      {/* El spread {...categoria} pasa cada propiedad del objeto como una prop. */}
       {categorias.map((categoria) => (
         <CategoriaDestacada key={categoria.ancla} {...categoria} />
       ))}
@@ -97,7 +94,6 @@ export default function Inicio() {
                   y evitar botellas desechables ayudan a disminuir el plástico que
                   consumes cada día.
                 </p>
-                {/* Corregido: en el original este enlace llevaba al artículo de residuos. */}
                 <Link
                   to="/blog/articulo-reducir-plastico"
                   className="btn btn-outline-success"
@@ -119,7 +115,6 @@ export default function Inicio() {
                   ninguna etapa de su elaboración, una forma sencilla de elegir de manera
                   más responsable.
                 </p>
-                {/* Corregido: en el original llevaba al artículo de productos ecológicos. */}
                 <Link
                   to="/blog/articulo-cruelty-free"
                   className="btn btn-outline-success"

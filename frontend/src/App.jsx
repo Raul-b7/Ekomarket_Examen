@@ -1,12 +1,3 @@
-/**
- * App: el "cerebro" del sitio.
- *
- * 1. Define las rutas: cada antiguo archivo .html ahora es una página en src/pages,
- *    más el registro y el panel /admin (protegido por rol con RutaProtegida).
- * 2. Guarda el carrito y la sesión con useState, porque los usan varias páginas
- *    (el menú muestra el contador y el saludo; Productos agrega; Carrito modifica).
- * 3. Pasa esos datos y funciones a las páginas mediante props.
- */
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header';
@@ -49,25 +40,20 @@ import {
 import { demoraHastaRenovacion } from './utils/jwt';
 
 export default function App() {
-  // El valor inicial se lee de localStorage, así el carrito sobrevive a una recarga.
-  // Se descartan los productos del antiguo JSON (su id no es un id del backend).
   const [carrito, setCarrito] = useState(() => {
     const guardado = leerGuardado(CLAVE_CARRITO, []);
     return Array.isArray(guardado)
       ? guardado.filter((item) => esIdDeProducto(item.id))
       : [];
   });
-  // Solo sirve una sesión con token del backend (se descartan las del login falso).
   const [sesion, setSesion] = useState(() => {
     const guardado = leerGuardado(CLAVE_SESION, null);
     return esSesionValida(guardado) ? guardado : null;
   });
 
-  // useEffect: cada vez que cambia el carrito o la sesión, se guarda en localStorage.
   useEffect(() => guardar(CLAVE_CARRITO, carrito), [carrito]);
   useEffect(() => guardar(CLAVE_SESION, sesion), [sesion]);
 
-  // Si el backend rechaza el token (vencido o inválido), se cierra la sesión.
   useEffect(() => {
     registrarSesionInvalida(() => setSesion(null));
     return () => registrarSesionInvalida(() => {});
@@ -93,7 +79,6 @@ export default function App() {
     return () => clearTimeout(temporizador);
   }, [sesion]);
 
-  // Modo oscuro: Bootstrap 5.3 cambia todos sus colores con data-bs-theme="dark" en <html>.
   const [oscuro, setOscuro] = useState(
     () => leerGuardado(CLAVE_TEMA, 'claro') === 'oscuro',
   );
@@ -102,10 +87,9 @@ export default function App() {
     guardar(CLAVE_TEMA, oscuro ? 'oscuro' : 'claro');
   }, [oscuro]);
 
-  // Al cambiar de página: si la dirección trae #ancla, baja hasta esa sección;
-  // si no, vuelve arriba (como pasaba al abrir un .html nuevo).
-  const { pathname, hash } = useLocation();
+  const ubicacion = useLocation();
   useEffect(() => {
+    const { hash } = ubicacion;
     if (!hash) {
       window.scrollTo(0, 0);
       return;
@@ -114,21 +98,12 @@ export default function App() {
       document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
     irAlAncla();
 
-    // Las fotos pesan bastante: mientras cargan, empujan el contenido hacia abajo.
-    // Por eso se vuelve a bajar a la sección cada vez que termina de cargar una.
     const pendientes = [...document.images].filter((imagen) => !imagen.complete);
     pendientes.forEach((imagen) => imagen.addEventListener('load', irAlAncla));
-    // Limpieza: al cambiar de página se quitan esos "escuchadores".
     return () =>
       pendientes.forEach((imagen) => imagen.removeEventListener('load', irAlAncla));
-    // pathname no se usa adentro, pero va a propósito: así el efecto también corre
-    // al cambiar de página sin #ancla y la vista vuelve arriba.
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
-  }, [pathname, hash]);
+  }, [ubicacion]);
 
-  // ---- Funciones del carrito (antes: objeto Carrito de js/tienda.js) ----
-
-  // Agrega un producto o suma 1 a su cantidad si ya estaba.
   function agregarAlCarrito(producto) {
     setCarrito((anterior) => {
       const existe = anterior.some((item) => item.id === producto.id);
@@ -142,7 +117,6 @@ export default function App() {
     });
   }
 
-  // Suma o resta cantidad. Al llegar a 0 el producto sale del carrito.
   function cambiarCantidad(id, paso) {
     setCarrito((anterior) =>
       anterior
@@ -161,10 +135,8 @@ export default function App() {
     setCarrito([]);
   }
 
-  // Cantidad total de unidades: es lo que muestra el botón "Carrito (n)".
   const unidades = carrito.reduce((total, item) => total + item.cantidad, 0);
 
-  // Pestañas del panel que solo puede abrir ADMIN; a un VENDEDOR lo devuelve al panel.
   const soloAdmin = (pagina) => (
     <RutaProtegida sesion={sesion} roles={['ADMIN']} redirigirA="/admin">
       {pagina}
@@ -220,7 +192,6 @@ export default function App() {
         <Route path="/compra-exitosa" element={<CompraExitosa />} />
         <Route path="/compra-fallida" element={<CompraFallida />} />
 
-        {/* Panel: ADMIN y VENDEDOR. Las pestañas solo de ADMIN tienen su propia protección. */}
         <Route
           path="/admin"
           element={
@@ -239,7 +210,6 @@ export default function App() {
           <Route path="ordenes" element={<AdminOrdenes />} />
           <Route path="ordenes/:id" element={<AdminOrdenDetalle />} />
         </Route>
-        {/* Cualquier dirección desconocida muestra el inicio. */}
         <Route path="*" element={<Inicio />} />
       </Routes>
       <Footer />

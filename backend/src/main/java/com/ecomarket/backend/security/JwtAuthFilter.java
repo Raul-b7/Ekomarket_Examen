@@ -18,11 +18,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
-/**
- * Lee el encabezado "Authorization: Bearer &lt;token&gt;" de cada petición. Si el token es
- * válido y el usuario sigue existiendo y activo, lo marca como autenticado con su rol.
- * Si no hay token o es inválido, la petición sigue como anónima (y SecurityConfig decide).
- */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter {
@@ -38,7 +33,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String encabezado = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (encabezado != null && encabezado.startsWith(PREFIJO)) {
             jwtService.validar(encabezado.substring(PREFIJO.length()))
-                    // Se consulta la base para que un usuario borrado o desactivado pierda el acceso de inmediato.
                     .flatMap(claims -> usuarioRepository.findById(claims.getSubject()))
                     .filter(usuario -> usuario.isActivo())
                     .ifPresent(usuario -> {

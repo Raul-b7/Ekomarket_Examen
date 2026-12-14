@@ -1,11 +1,3 @@
-/**
- * Registro de clientes (POST /auth/registro). Usa las mismas validaciones que el
- * resto del sitio (useValidacion + Campo). Si el registro sale bien, inicia la
- * sesión automáticamente para que la persona pueda comprar de inmediato.
- *
- * Props:
- *   onIniciarSesion -> función de App que guarda la sesión { token, nombre, email, rol }
- */
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import EncabezadoPagina from '../components/EncabezadoPagina';

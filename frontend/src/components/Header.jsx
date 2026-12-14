@@ -1,14 +1,3 @@
-/**
- * Menú de navegación (antes se repetía copiado en los 6 archivos .html).
- *
- * Props:
- *   unidades        -> número que muestra el botón "Carrito (n)"
- *   sesion          -> { token, nombre, email, rol } de quien inició sesión, o null.
- *                      ADMIN y VENDEDOR ven además el enlace "Panel".
- *   onCerrarSesion  -> función de App que borra la sesión
- *   oscuro          -> true si el modo oscuro está activo
- *   onAlternarTema  -> función de App que cambia entre modo claro y oscuro
- */
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { NOMBRES_ROL, ROLES_PANEL } from '../utils/tienda';
@@ -20,8 +9,6 @@ export default function Header({
   oscuro = false,
   onAlternarTema,
 }) {
-  // Igual que en EjemploSitioFull: el menú móvil se abre/cierra con estado de React,
-  // en vez de usar el JavaScript de Bootstrap (data-bs-toggle).
   const [abierto, setAbierto] = useState(false);
   const navigate = useNavigate();
 
@@ -34,7 +21,6 @@ export default function Header({
     ['/blog', 'Blog'],
     ['/contacto', 'Contacto'],
   ];
-  // El panel de administración solo se muestra a quien puede usarlo.
   const verPanel = Boolean(sesion && ROLES_PANEL.includes(sesion.rol));
 
   function cerrarSesion() {
@@ -50,8 +36,6 @@ export default function Header({
             EcoMarket
           </Link>
 
-          {/* Fuera del menú, al lado: en móvil queda junto a la hamburguesa y en
-              escritorio (order-lg-last) al final de la barra. */}
           <button
             type="button"
             className="btn btn-outline-success ms-auto me-2 ms-lg-3 me-lg-0 order-lg-last"
@@ -78,7 +62,6 @@ export default function Header({
             id="menuNav"
           >
             <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-3">
-              {/* NavLink agrega la clase "active" a la página actual automáticamente. */}
               {enlaces.map(([ruta, texto]) => (
                 <li className="nav-item" key={ruta}>
                   <NavLink
@@ -104,7 +87,6 @@ export default function Header({
                 </li>
               )}
 
-              {/* Renderizado condicional: sin sesión, enlace al login; con sesión, saludo. */}
               {sesion ? (
                 <li className="nav-item d-flex align-items-center">
                   <span className="nav-link disabled text-success fw-semibold">

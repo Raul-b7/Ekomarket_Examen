@@ -3,8 +3,6 @@ dist
 public
 package-lock.json
 
-# El Express antiguo es un respaldo que no se modifica ni forma parte de la app React.
 backend
 
-# Herramientas locales del editor (no forman parte del proyecto)
 .github/

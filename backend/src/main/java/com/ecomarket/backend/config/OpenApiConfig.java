@@ -9,10 +9,6 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 
-/**
- * Datos generales de la documentación Swagger (/swagger-ui.html) y botón "Authorize"
- * para probar los endpoints protegidos con un token JWT.
- */
 @Configuration
 public class OpenApiConfig {
 

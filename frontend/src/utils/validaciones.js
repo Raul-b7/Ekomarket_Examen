@@ -1,18 +1,3 @@
-// Reglas de validación de EcoMarket (copiadas de js/validaciones.js original).
-//
-// Este archivo casi no cambió en la migración: las reglas ya eran funciones
-// puras (no tocan el DOM), así que React las puede usar tal cual.
-// Lo único nuevo es el "export" del final, para importarlas desde otros archivos.
-//
-// Cada regla es una función pura: recibe el valor escrito por la persona y
-// devuelve un objeto { valido, mensaje, sugerencia }. No tocan el DOM, así que
-// se pueden reutilizar en cualquier formulario y probar por separado.
-//
-//   valido     -> true si el valor pasa la regla
-//   mensaje    -> texto de error a mostrar cuando no pasa
-//   sugerencia -> (opcional) valor corregido que se le ofrece a la persona
-
-// Dominios de correo más usados, para detectar errores de tipeo.
 const DOMINIOS_CONOCIDOS = [
   'gmail.com',
   'hotmail.com',
@@ -26,8 +11,6 @@ const DOMINIOS_CONOCIDOS = [
 ];
 const DOMINIOS_PERMITIDOS = ['duoc.cl', 'profesor.duoc.cl', 'gmail.com'];
 
-// Distancia de Levenshtein: cuántas letras hay que cambiar para pasar de a a b.
-// Se usa para saber si "gmail.con" se parece lo suficiente a "gmail.com".
 function distancia(a, b) {
   const filas = [];
 
@@ -43,9 +26,9 @@ function distancia(a, b) {
     for (let j = 1; j <= b.length; j++) {
       const costo = a[i - 1] === b[j - 1] ? 0 : 1;
       filas[i][j] = Math.min(
-        filas[i - 1][j] + 1, // borrar
-        filas[i][j - 1] + 1, // insertar
-        filas[i - 1][j - 1] + costo, // sustituir
+        filas[i - 1][j] + 1,
+        filas[i][j - 1] + 1,
+        filas[i - 1][j - 1] + costo,
       );
     }
   }
@@ -53,7 +36,6 @@ function distancia(a, b) {
   return filas[a.length][b.length];
 }
 
-// Busca un dominio conocido parecido al que se escribió. Devuelve null si no hay.
 function dominioParecido(dominio) {
   for (const conocido of DOMINIOS_CONOCIDOS) {
     if (dominio === conocido) {
@@ -66,12 +48,10 @@ function dominioParecido(dominio) {
   return null;
 }
 
-// Limpia un RUT dejando solo números y el dígito verificador: "12.345.678-K".
 function limpiarRut(valor) {
   return valor.replace(/[^0-9kK]/g, '').toUpperCase();
 }
 
-// Calcula el dígito verificador de un RUT con el algoritmo módulo 11.
 function digitoVerificador(cuerpo) {
   let suma = 0;
   let multiplicador = 2;
@@ -124,7 +104,6 @@ const REGLAS = {
       };
     }
 
-    // El formato es correcto, pero el dominio puede tener un error de tipeo.
     const partes = texto.split('@');
     const dominio = partes[1].toLowerCase();
     const correccion = dominioParecido(dominio);
@@ -149,7 +128,6 @@ const REGLAS = {
   telefono: function (valor, parametro, etiqueta) {
     const digitos = valor.replace(/[^0-9]/g, '');
 
-    // Se acepta con o sin el prefijo 56 del país.
     const nueveDigitos = digitos.startsWith('56') ? digitos.slice(2) : digitos;
 
     if (nueveDigitos.length !== 9 || !nueveDigitos.startsWith('9')) {
@@ -257,7 +235,6 @@ const REGLAS = {
     return { valido: true };
   },
 
-  // La contraseña debe respetar el rango definido para el examen.
   password: function (valor, parametro, etiqueta) {
     if (valor.length < 4) {
       return {
@@ -277,7 +254,6 @@ const REGLAS = {
     return { valido: true };
   },
 
-  // Identificador para URLs: minúsculas, números y guiones (ej: miel-organica-500g).
   slug: function (valor, parametro, etiqueta) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(valor.trim())) {
       return {
@@ -290,7 +266,6 @@ const REGLAS = {
     return { valido: true };
   },
 
-  // Número entero mayor o igual a 0 (precio y stock).
   entero: function (valor, parametro, etiqueta) {
     if (!/^\d+$/.test(valor.trim())) {
       return {
@@ -324,9 +299,7 @@ const REGLAS = {
   },
 };
 
-// Formatos que se aplican mientras la persona escribe.
 const FORMATOS = {
-  // 912345678 -> +56 9 1234 5678
   telefono: function (valor) {
     let digitos = valor.replace(/[^0-9]/g, '');
 
@@ -352,7 +325,6 @@ const FORMATOS = {
     return salida;
   },
 
-  // 123456785 -> 12.345.678-5
   rut: function (valor) {
     const limpio = limpiarRut(valor).slice(0, 9);
 

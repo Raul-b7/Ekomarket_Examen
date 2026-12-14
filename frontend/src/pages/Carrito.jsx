@@ -1,14 +1,3 @@
-/**
- * Carrito de compras (antes carrito.html + js/carrito.js).
- *
- * Props:
- *   carrito            -> lista de productos guardados (estado de App)
- *   onCambiarCantidad  -> suma o resta unidades
- *   onEliminar         -> quita un producto
- *   sesion             -> sesión actual { token, nombre, email, rol } o null
- *
- * "Proceder al pago" continúa en el checkout, donde se registra la dirección de envío.
- */
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import EncabezadoPagina from '../components/EncabezadoPagina';
@@ -16,7 +5,6 @@ import ItemCarrito from '../components/ItemCarrito';
 import { COSTO_ENVIO, CUPONES, formatearPrecio, redondearMonto } from '../utils/tienda';
 
 export default function Carrito({ carrito, onCambiarCantidad, onEliminar, sesion }) {
-  // Estado local de esta página: el texto del cupón y el cupón aplicado.
   const [codigo, setCodigo] = useState('');
   const [cuponActivo, setCuponActivo] = useState(null);
   const [mensaje, setMensaje] = useState({ texto: '', esError: false });
@@ -25,18 +13,15 @@ export default function Carrito({ carrito, onCambiarCantidad, onEliminar, sesion
 
   const vacio = carrito.length === 0;
 
-  // Un carrito vacío deja sin efecto el cupón (antes se hacía dentro de dibujar()).
   if (vacio && cuponActivo) {
     setCuponActivo(null);
     setMensaje({ texto: '', esError: false });
   }
 
-  // Valores calculados en cada render a partir de las props: no necesitan estado.
   const subtotal = redondearMonto(
     carrito.reduce((total, item) => total + item.precio * item.cantidad, 0),
   );
   const envio = vacio ? 0 : COSTO_ENVIO;
-  // El descuento se aplica sobre los productos, no sobre el envío.
   const rebaja = cuponActivo ? redondearMonto(subtotal * CUPONES[cuponActivo]) : 0;
   const total = redondearMonto(subtotal - rebaja + envio);
 
@@ -158,7 +143,6 @@ export default function Carrito({ carrito, onCambiarCantidad, onEliminar, sesion
                       Aplicar
                     </button>
                   </div>
-                  {/* <output> anuncia el mensaje del cupón a los lectores de pantalla. */}
                   <output
                     className={`d-block small mt-2 mb-0 ${mensaje.esError ? 'text-danger' : 'text-success'}`}
                   >

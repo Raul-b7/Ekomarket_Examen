@@ -1,15 +1,3 @@
-/**
- * Un campo de formulario con su mensaje de error y su zona de ayuda.
- * Antes el Validador creaba estos <div> con document.createElement;
- * ahora están escritos en JSX y se muestran según el estado.
- *
- * Props:
- *   etiqueta  -> texto (o JSX) del <label>
- *   control   -> 'input' (por defecto), 'textarea' o 'select'
- *   datos     -> lo que devuelve form.campo('id') del hook useValidacion
- *   children  -> las <option> cuando control es 'select'
- *   ...resto  -> otros atributos: type, placeholder, autoComplete, rows...
- */
 export default function Campo({
   etiqueta,
   control = 'input',
@@ -30,7 +18,6 @@ export default function Campo({
     ...resto,
   };
 
-  // Clase del contador: amarillo sobre el 90 % y rojo si se pasa del máximo.
   let claseContador = 'form-text';
   if (contador && valor.length > contador) claseContador = 'form-text text-danger';
   else if (contador && valor.length > contador * 0.9)
@@ -58,7 +45,6 @@ export default function Campo({
         {mensaje}
       </div>
 
-      {/* Zona de ayuda: sugerencia de correo o contador de caracteres. */}
       {sugerencia ? (
         <div className="form-text" id={`${id}-ayuda`}>
           <span>¿Quisiste decir </span>

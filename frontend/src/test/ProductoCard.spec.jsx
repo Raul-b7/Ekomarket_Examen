@@ -1,13 +1,11 @@
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import ProductoCard from '../components/ProductoCard';
 
-// Pruebas al estilo de EjemploSitioFull (Karma + Jasmine + Testing Library).
 describe('Componente ProductoCard', () => {
   afterEach(() => {
     cleanup();
   });
 
-  /* Caso de Prueba 1: muestra el nombre y el precio con formato chileno */
   it('muestra el nombre y el precio del producto', () => {
     render(
       <ProductoCard
@@ -23,7 +21,6 @@ describe('Componente ProductoCard', () => {
     expect(screen.getByText('$7.990')).toBeTruthy();
   });
 
-  /* Caso de Prueba 2: botón "Agregar al carrito" habilitado */
   it('muestra el botón para agregar al carrito', () => {
     render(
       <ProductoCard
@@ -37,7 +34,6 @@ describe('Componente ProductoCard', () => {
     expect(boton.disabled).toBeFalse();
   });
 
-  /* Caso de Prueba 3: al hacer clic avisa al padre y muestra "Agregado ✓" */
   it('llama a onAgregar y muestra la confirmación', () => {
     const onAgregar = jasmine.createSpy('onAgregar');
     render(

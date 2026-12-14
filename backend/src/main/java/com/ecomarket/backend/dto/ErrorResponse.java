@@ -7,7 +7,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/** Formato único de todas las respuestas de error de la API. */
 @Schema(description = "Respuesta de error")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ErrorResponse(

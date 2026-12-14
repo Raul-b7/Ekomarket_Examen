@@ -1,8 +1,3 @@
-/**
- * Tarjeta de un artículo en el listado del blog.
- * Props: id (ancla del artículo), titulo, resumen, imagen, alt y esProducto
- * (las fotos de productos llevaban un margen interno p-3 en el original).
- */
 import { Link } from 'react-router-dom';
 
 const ARTICULOS_CON_DETALLE = ['articulo-reducir-plastico', 'articulo-cruelty-free'];

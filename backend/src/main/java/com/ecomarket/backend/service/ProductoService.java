@@ -27,10 +27,6 @@ public class ProductoService {
     private final ProductoRepository productoRepository;
     private final CategoriaRepository categoriaRepository;
 
-    /**
-     * Lista los productos. Si se indica el slug de una categoría, devuelve solo los de esa
-     * categoría (404 si la categoría no existe).
-     */
     public List<ProductoResponse> listar(String categoriaSlug) {
         Map<String, Categoria> categorias = categoriaRepository.findAll().stream()
                 .collect(Collectors.toMap(Categoria::getId, Function.identity()));

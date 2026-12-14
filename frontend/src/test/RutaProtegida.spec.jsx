@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import RutaProtegida from '../components/RutaProtegida';
 
-// Dibuja una mini-aplicación con la ruta protegida /admin y las páginas de destino.
 function renderRuta({ sesion, roles, redirigirA }) {
   return render(
     <MemoryRouter initialEntries={['/admin']}>

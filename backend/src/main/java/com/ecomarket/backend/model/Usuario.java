@@ -15,10 +15,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * Usuario del sistema con su rol. Esta clase nunca se devuelve directamente en la API:
- * las respuestas usan DTOs sin el password.
- */
 @Data
 @Builder
 @NoArgsConstructor
@@ -58,7 +54,6 @@ public class Usuario {
     @Indexed(unique = true)
     private String email;
 
-    /** Hash BCrypt de la contraseña (nunca la contraseña en texto plano). */
     @NotBlank(message = "La contraseña es obligatoria")
     private String password;
 

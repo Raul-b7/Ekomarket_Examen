@@ -13,7 +13,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** DTOs de usuarios. Ninguna respuesta incluye el password. */
 public final class UsuarioDtos {
 
     private UsuarioDtos() {

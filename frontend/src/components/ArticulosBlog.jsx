@@ -1,10 +1,3 @@
-/**
- * Contenido completo de los 8 artículos del blog.
- * Se convirtió desde blog.html original: el texto es el mismo,
- * solo cambian class -> className, etiquetas autocerradas (<img />, <hr />)
- * y los enlaces a otras páginas, que ahora usan <Link> de React Router.
- * Los enlaces internos (#articulo-...) siguen siendo anclas normales.
- */
 import { Link } from 'react-router-dom';
 
 export default function ArticulosBlog() {
@@ -12,7 +5,6 @@ export default function ArticulosBlog() {
     <>
       <hr className="container" />
 
-      {/* ARTÍCULO 1 */}
       <article id="articulo-productos-ecologicos" className="container py-5">
         <div className="row justify-content-center">
           <div className="col-lg-8">
@@ -145,7 +137,6 @@ export default function ArticulosBlog() {
 
       <hr className="container" />
 
-      {/* ARTÍCULO 2 */}
       <article id="articulo-reducir-residuos" className="container py-5">
         <div className="row justify-content-center">
           <div className="col-lg-8">
@@ -281,7 +272,6 @@ export default function ArticulosBlog() {
 
       <hr className="container" />
 
-      {/* ARTÍCULO 3 */}
       <article id="articulo-guia-reutilizables" className="container py-5">
         <div className="row justify-content-center">
           <div className="col-lg-8">
@@ -394,7 +384,6 @@ export default function ArticulosBlog() {
 
       <hr className="container" />
 
-      {/* ARTÍCULO 4 */}
       <article id="articulo-desechables-vs-reutilizables" className="container py-5">
         <div className="row justify-content-center">
           <div className="col-lg-8">
@@ -517,7 +506,6 @@ export default function ArticulosBlog() {
 
       <hr className="container" />
 
-      {/* ARTÍCULO 5 */}
       <article id="articulo-cuidado-reutilizables" className="container py-5">
         <div className="row justify-content-center">
           <div className="col-lg-8">
@@ -624,7 +612,6 @@ export default function ArticulosBlog() {
 
       <hr className="container" />
 
-      {/* ARTÍCULO 6 */}
       <article id="articulo-habitos-sostenibles" className="container py-5">
         <div className="row justify-content-center">
           <div className="col-lg-8">
@@ -732,7 +719,6 @@ export default function ArticulosBlog() {
 
       <hr className="container" />
 
-      {/* ARTÍCULO 7 */}
       <article id="articulo-reducir-plastico" className="container py-5">
         <div className="row justify-content-center">
           <div className="col-lg-8">
@@ -842,7 +828,6 @@ export default function ArticulosBlog() {
 
       <hr className="container" />
 
-      {/* ARTÍCULO 8 */}
       <article id="articulo-cruelty-free" className="container py-5">
         <div className="row justify-content-center">
           <div className="col-lg-8">

@@ -18,7 +18,6 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/** DTOs de boletas (compras). */
 public final class BoletaDtos {
 
     private BoletaDtos() {
@@ -82,7 +81,6 @@ public final class BoletaDtos {
             EstadoBoleta estado,
             List<DetalleBoletaResponse> detalles) {
 
-        /** @param cliente usuario dueño de la boleta; puede ser null si fue eliminado. */
         public static BoletaResponse de(Boleta b, Usuario cliente) {
             return new BoletaResponse(b.getId(), b.getNumero(), b.getFecha(), b.getUsuarioId(),
                     cliente != null ? cliente.getNombre() : null, cliente != null ? cliente.getEmail() : null,

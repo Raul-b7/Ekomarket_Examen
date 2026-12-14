@@ -12,7 +12,6 @@ import { api } from '../services/api';
 const ADMIN = { token: 't', nombre: 'Admin', email: 'admin@duoc.cl', rol: 'ADMIN' };
 const VENDEDOR = { token: 't', nombre: 'Vero', email: 'vero@duoc.cl', rol: 'VENDEDOR' };
 
-// Dibuja una página del panel dentro de un <Outlet> con el contexto que da PanelAdmin.
 function renderPanel(ruta, path, elemento, contexto = { sesion: ADMIN, esAdmin: true }) {
   return render(
     <MemoryRouter initialEntries={[ruta]}>

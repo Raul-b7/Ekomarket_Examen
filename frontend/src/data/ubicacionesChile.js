@@ -1,4 +1,3 @@
-// Datos territoriales basados en @clregions/data 1.0.0 (licencia MIT).
 export const REGIONES_CHILE = [
   {
     nombre: 'Región de Arica y Parinacota',

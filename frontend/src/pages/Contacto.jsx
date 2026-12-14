@@ -1,7 +1,3 @@
-/**
- * Contacto (antes contacto.html + js/contacto.js).
- * Las reglas que antes estaban en data-reglas ahora se declaran en este objeto.
- */
 import EncabezadoPagina from '../components/EncabezadoPagina';
 import Campo from '../components/Campo';
 import EstadoFormulario from '../components/EstadoFormulario';
@@ -23,7 +19,6 @@ const camposContacto = {
 const MENSAJE_EXITO =
   '¡Gracias por escribirnos! Te responderemos dentro de las próximas 24 horas.';
 
-// Asterisco rojo de los campos obligatorios.
 const obligatorio = <span className="text-danger">*</span>;
 
 export default function Contacto() {
@@ -47,7 +42,6 @@ export default function Contacto() {
                   obligatorios.
                 </p>
 
-                {/* noValidate: la validación la hace nuestro hook, no el navegador. */}
                 <form
                   id="form-contacto"
                   className="row g-3"

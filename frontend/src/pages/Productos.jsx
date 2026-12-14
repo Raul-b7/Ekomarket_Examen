@@ -1,10 +1,3 @@
-/**
- * Catálogo (antes productos.html).
- * Los productos y las categorías vienen del backend (GET /productos y /categorias)
- * y se agrupan por categoría.
- *
- * Props: onAgregar -> función de App que agrega un producto al carrito.
- */
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import EncabezadoPagina from '../components/EncabezadoPagina';
@@ -12,7 +5,6 @@ import ProductoCard from '../components/ProductoCard';
 import useCarga from '../utils/useCarga';
 import { obtenerCategorias, obtenerProductos } from '../services/api';
 
-// Pide las categorías y los productos al mismo tiempo.
 function cargarCatalogo() {
   return Promise.all([obtenerCategorias(), obtenerProductos()]);
 }
@@ -22,8 +14,6 @@ export default function Productos({ onAgregar }) {
   const [categorias, productos] = datos || [[], []];
   const { hash } = useLocation();
 
-  // Los datos llegan después de dibujar la página: cuando ya están, se baja al
-  // ancla de la categoría (por ejemplo, /productos#cuidado-personal).
   useEffect(() => {
     if (!cargando && hash) {
       document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
@@ -73,7 +63,6 @@ export default function Productos({ onAgregar }) {
             </h2>
 
             <div className="row g-4">
-              {/* filter deja solo los productos de esta categoría; map dibuja una tarjeta por cada uno. */}
               {productos
                 .filter((producto) => producto.categoriaId === categoria.id)
                 .map((producto) => (

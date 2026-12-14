@@ -1,4 +1,3 @@
-# Logs
 logs
 *.log
 npm-debug.log*
@@ -12,15 +11,11 @@ dist
 dist-ssr
 *.local
 
-# Reporte de cobertura de npm test (Karma)
 coverage
 
-# Variables de entorno (*.local ya cubre .env.local)
 .env
 
-# Editor directories and files
 .vscode/*
-!.vscode/extensions.json
 .idea
 .DS_Store
 Thumbs.db
@@ -30,8 +25,6 @@ Thumbs.db
 *.sln
 *.sw?
 
-# Vault local (cerebro del proyecto), no se sube al repo
 vault/
 
-# Respaldo comprimido local del proyecto, no se sube al repo
 *.zip

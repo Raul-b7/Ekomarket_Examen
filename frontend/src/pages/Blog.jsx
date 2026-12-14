@@ -1,8 +1,3 @@
-/**
- * Blog (antes blog.html).
- * El listado de tarjetas sale de src/data/articulos.json; el texto completo de
- * cada artículo está en el componente ArticulosBlog.
- */
 import { Link } from 'react-router-dom';
 import articulos from '../data/articulos.json';
 import EncabezadoPagina from '../components/EncabezadoPagina';

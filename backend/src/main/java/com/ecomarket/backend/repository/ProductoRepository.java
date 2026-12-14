@@ -15,6 +15,5 @@ public interface ProductoRepository extends MongoRepository<Producto, String> {
 
     List<Producto> findByCategoriaId(String categoriaId);
 
-    /** Sirve para impedir borrar una categoría que todavía tiene productos. */
     boolean existsByCategoriaId(String categoriaId);
 }

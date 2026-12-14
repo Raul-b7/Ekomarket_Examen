@@ -1,10 +1,3 @@
-/**
- * Mensajes bajo el botón de envío de un formulario (Contacto y Login).
- *
- * Props:
- *   pendientes -> cuántos campos faltan ("Faltan 3 campos por completar.")
- *   aviso      -> { texto, tipo } o null; tipo es 'danger', 'success' o 'info'
- */
 export default function EstadoFormulario({ pendientes, aviso }) {
   let resumen;
   if (pendientes === 0) resumen = 'Todo listo para continuar.';
@@ -18,7 +11,6 @@ export default function EstadoFormulario({ pendientes, aviso }) {
       >
         {resumen}
       </p>
-      {/* <output> anuncia el aviso a los lectores de pantalla (rol "status"). */}
       <output
         className={
           aviso ? `d-block alert alert-${aviso.tipo} py-2 small` : 'd-block mt-3'

@@ -9,7 +9,6 @@ import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 
-/** Tests de las reglas de conversión del DataInitializer, sin conectarse a la base de datos. */
 class DataInitializerTest {
 
     private static final String ID_CUIDADO = new ObjectId().toHexString();

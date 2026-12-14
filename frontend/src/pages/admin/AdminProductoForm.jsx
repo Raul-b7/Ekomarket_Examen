@@ -1,7 +1,3 @@
-/**
- * Crear o editar un producto (solo ADMIN). Usa las mismas validaciones del sitio
- * (useValidacion + Campo). Si la URL trae :id, carga el producto y lo edita.
- */
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Campo from '../../components/Campo';
@@ -30,7 +26,6 @@ const camposProducto = {
   alt: { etiqueta: 'El texto alternativo', reglas: 'maximo:150' },
 };
 
-// Carga las categorías (para el select) y, si se edita, el producto.
 function cargarFormulario(id) {
   return Promise.all([
     obtenerCategorias(),
@@ -55,7 +50,6 @@ export default function AdminProductoForm() {
         onReintentar={carga.recargar}
       />
 
-      {/* El formulario se dibuja cuando ya están los datos, para partir con los valores. */}
       {!carga.cargando && !carga.error && (
         <FormularioProducto
           key={id || 'nuevo'}

@@ -12,7 +12,6 @@ module.exports = function (config) {
       module: {
         rules: [
           {
-            // "type": "module" hace que webpack exija la extensión en imports de .js
             test: /\.js$/,
             resolve: { fullySpecified: false },
           },
@@ -32,7 +31,6 @@ module.exports = function (config) {
                   [
                     'istanbul',
                     {
-                      // Mide todo el código propio (componentes, páginas, utils y servicios).
                       include: ['src/**/*.js', 'src/**/*.jsx'],
                       exclude: ['**/*.spec.jsx', 'src/main.jsx', 'src/data/**'],
                     },

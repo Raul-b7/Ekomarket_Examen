@@ -15,10 +15,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * Producto de la tienda. Se relaciona con su categoría guardando el id de ésta
- * (referencia manual, sin @DBRef).
- */
 @Data
 @Builder
 @NoArgsConstructor
@@ -26,11 +22,9 @@ import lombok.NoArgsConstructor;
 @Document(collection = "productos")
 public class Producto {
 
-    /** ObjectId generado por MongoDB. */
     @Id
     private String id;
 
-    /** Identificador legible, por ejemplo "jabon-artesanal-de-avena". */
     @NotBlank(message = "El slug del producto es obligatorio")
     @Indexed(unique = true, sparse = true)
     private String slug;
@@ -59,7 +53,6 @@ public class Producto {
 
     private String alt;
 
-    /** Referencia a {@link Categoria#getId()}. */
     @NotBlank(message = "La categoría es obligatoria")
     @Indexed
     private String categoriaId;

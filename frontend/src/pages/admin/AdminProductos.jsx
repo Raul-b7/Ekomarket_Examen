@@ -1,7 +1,3 @@
-/**
- * Lista de productos del panel.
- * ADMIN ve los botones Nuevo, Editar y Eliminar; VENDEDOR solo puede ver el detalle.
- */
 import { useState } from 'react';
 import { Link, useLocation, useOutletContext } from 'react-router-dom';
 import EstadoCarga from '../../components/EstadoCarga';
@@ -12,7 +8,6 @@ import { formatearPrecio } from '../../utils/tienda';
 export default function AdminProductos() {
   const { esAdmin } = useOutletContext();
   const { datos: productos, cargando, error, recargar } = useCarga(obtenerProductos);
-  // Mensaje que deja el formulario al guardar (llega en el "state" de la navegación).
   const [aviso, setAviso] = useState(useLocation().state?.aviso || null);
 
   function eliminar(producto) {

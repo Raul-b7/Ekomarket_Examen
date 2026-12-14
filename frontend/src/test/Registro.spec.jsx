@@ -7,7 +7,6 @@ function escribir(etiqueta, valor) {
   fireEvent.change(screen.getByLabelText(etiqueta), { target: { value: valor } });
 }
 
-// RUN válido del anexo (sin puntos ni guion): 19011022-2.
 function completarFormulario({ confirmacion = 'clave123' } = {}) {
   escribir('RUN', '190110222');
   escribir('Nombre', 'Ana');

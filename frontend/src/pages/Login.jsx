@@ -1,12 +1,3 @@
-/**
- * Iniciar sesión (antes login.html + js/login.js).
- * Las credenciales se revisan en el backend (POST /auth/login), que devuelve un
- * token JWT junto con el nombre, el email y el rol.
- *
- * Props:
- *   sesion          -> sesión actual (o null)
- *   onIniciarSesion -> función de App que guarda la sesión { token, nombre, email, rol }
- */
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import EncabezadoPagina from '../components/EncabezadoPagina';
@@ -21,27 +12,22 @@ const camposLogin = {
   password: { etiqueta: 'La contraseña', reglas: 'requerido password' },
 };
 
-// Milisegundos que se muestra el mensaje de bienvenida antes de redirigir.
 const ESPERA_REDIRECCION = 1200;
 
 export default function Login({ sesion, onIniciarSesion }) {
   const form = useValidacion(camposLogin);
   const [verClave, setVerClave] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  // Página a la que se va después de entrar (null mientras no hay login correcto).
   const [destino, setDestino] = useState(null);
   const navigate = useNavigate();
-  // Si RutaProtegida o el carrito mandaron aquí, recuerdan a dónde se quería ir.
   const desde = useLocation().state?.desde;
 
-  // Tras un login correcto, espera un momento y redirige.
   useEffect(() => {
     if (!destino) return;
     const temporizador = setTimeout(() => navigate(destino), ESPERA_REDIRECCION);
     return () => clearTimeout(temporizador);
   }, [destino, navigate]);
 
-  // Paso extra del envío: el formato ya lo revisó el hook; ahora pregunta al backend.
   function revisarCredenciales() {
     setEnviando(true);
     iniciarSesion(form.valores.email.trim(), form.valores.password)
@@ -62,20 +48,17 @@ export default function Login({ sesion, onIniciarSesion }) {
           tipo: 'danger',
         });
         if (error.response?.status === 401) {
-          // El error es de la pareja correo/clave: se marcan los dos sin decir cuál falló.
           form.marcarInvalidos(['email', 'password']);
           form.cambiarValor('password', '');
           form.enfocar('password');
         }
         setEnviando(false);
       });
-    // La respuesta llega después: el aviso lo pone la promesa.
     return false;
   }
 
   const bloqueado = enviando || Boolean(destino);
 
-  // Si ya hay sesión y aún no hay otro mensaje, se avisa (se calcula, no se guarda).
   const aviso =
     form.aviso ||
     (sesion

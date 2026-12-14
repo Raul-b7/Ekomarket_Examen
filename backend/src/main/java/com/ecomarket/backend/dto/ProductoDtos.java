@@ -14,7 +14,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** DTOs de productos. */
 public final class ProductoDtos {
 
     private ProductoDtos() {
@@ -83,7 +82,6 @@ public final class ProductoDtos {
             @Schema(example = "alimentos-organicos") String categoriaSlug,
             @Schema(example = "Alimentos Orgánicos") String categoriaNombre) {
 
-        /** @param categoria puede ser null si la categoría ya no existe. */
         public static ProductoResponse de(Producto p, Categoria categoria) {
             return new ProductoResponse(p.getId(), p.getSlug(),
                     p.getCodigo() != null ? p.getCodigo() : p.getSlug(), p.getNombre(), p.getDescripcion(),

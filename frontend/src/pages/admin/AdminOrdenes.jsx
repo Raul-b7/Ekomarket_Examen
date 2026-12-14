@@ -1,4 +1,3 @@
-/** Lista de órdenes (boletas) del panel: ADMIN y VENDEDOR. */
 import { Link } from 'react-router-dom';
 import EstadoCarga from '../../components/EstadoCarga';
 import useCarga from '../../utils/useCarga';

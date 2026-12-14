@@ -1,8 +1,3 @@
-/**
- * CRUD de usuarios (solo ADMIN). Igual que categorías: el formulario de arriba crea
- * o edita. Al editar, la contraseña es opcional (vacía = se mantiene la actual).
- * Un ADMIN no puede eliminar su propia cuenta desde aquí.
- */
 import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import Campo from '../../components/Campo';
@@ -30,7 +25,6 @@ function camposUsuario(editando) {
     region: { etiqueta: 'La región', reglas: 'seleccion' },
     comuna: { etiqueta: 'La comuna', reglas: 'seleccion' },
     direccion: { etiqueta: 'La dirección', reglas: 'requerido maximo:300' },
-    // Al crear es obligatoria; al editar, opcional.
     password: {
       etiqueta: 'La contraseña',
       reglas: editando ? 'password maximo:10' : 'requerido password maximo:10',

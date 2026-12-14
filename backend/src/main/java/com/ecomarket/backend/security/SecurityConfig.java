@@ -28,15 +28,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
-/**
- * Reglas de acceso de la API (sin sesiones: cada petición trae su token JWT).
- * <ul>
- * <li>Público: GET de productos y categorías, /auth, /health y Swagger.</li>
- * <li>CLIENTE: crear compras y ver sus propias boletas.</li>
- * <li>VENDEDOR: ver la lista y el detalle de boletas.</li>
- * <li>ADMIN: todo.</li>
- * </ul>
- */
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -51,13 +42,11 @@ public class SecurityConfig {
         public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
                 http
                                 .csrf(AbstractHttpConfigurer::disable)
-                                .cors(Customizer.withDefaults())// CORS: solo el frontend de Vite puede llamar a la API
-                                                                // desde el navegador
+                                .cors(Customizer.withDefaults())
                                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                                 .httpBasic(AbstractHttpConfigurer::disable)
                                 .formLogin(AbstractHttpConfigurer::disable)
                                 .authorizeHttpRequests(auth -> auth
-                                                // Público
                                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/refresh").authenticated()
                                                 .requestMatchers("/api/v1/auth/**", "/api/v1/health", "/error")
@@ -68,19 +57,16 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/productos/**",
                                                                 "/api/v1/categorias/**")
                                                 .permitAll()
-                                                // Boletas
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/boletas")
                                                 .hasAnyRole("CLIENTE", "ADMIN")
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/boletas/mis-boletas")
                                                 .hasAnyRole("CLIENTE", "ADMIN")
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/boletas", "/api/v1/boletas/*")
                                                 .hasAnyRole("VENDEDOR", "ADMIN")
-                                                // Escritura del catálogo y administración de usuarios: solo ADMIN
                                                 .requestMatchers("/api/v1/productos/**", "/api/v1/categorias/**",
                                                                 "/api/v1/usuarios/**",
                                                                 "/api/v1/boletas/**")
                                                 .hasRole("ADMIN")
-                                                // Todo lo demás requiere estar autenticado
                                                 .anyRequest().authenticated())
                                 .exceptionHandling(e -> e
                                                 .authenticationEntryPoint((request, response, ex) -> escribirError(
@@ -95,10 +81,6 @@ public class SecurityConfig {
                 return http.build();
         }
 
-        /**
-         * El filtro JWT solo debe correr dentro de la cadena de seguridad, no también
-         * como filtro general.
-         */
         @Bean
         public FilterRegistrationBean<JwtAuthFilter> registroJwtAuthFilter(JwtAuthFilter filtro) {
                 FilterRegistrationBean<JwtAuthFilter> registro = new FilterRegistrationBean<>(filtro);
@@ -106,7 +88,6 @@ public class SecurityConfig {
                 return registro;
         }
 
-        /** CORS: solo el frontend de Vite puede llamar a la API desde el navegador. */
         @Bean
         public CorsConfigurationSource corsConfigurationSource() {
                 CorsConfiguration config = new CorsConfiguration();
@@ -118,10 +99,6 @@ public class SecurityConfig {
                 return source;
         }
 
-        /**
-         * Escribe los errores 401 y 403 con el mismo formato JSON que el resto de la
-         * API.
-         */
         private void escribirError(HttpServletRequest request, HttpServletResponse response, HttpStatus status,
                         String mensaje) throws IOException {
                 response.setStatus(status.value());

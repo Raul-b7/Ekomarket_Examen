@@ -40,10 +40,6 @@ import com.ecomarket.backend.service.AuthService;
 import com.ecomarket.backend.service.ProductoService;
 import com.ecomarket.backend.service.UsuarioService;
 
-/**
- * Prueba las reglas de acceso por rol con peticiones HTTP simuladas (MockMvc) y tokens
- * JWT reales firmados con una clave de prueba. Los servicios están simulados.
- */
 @WebMvcTest(controllers = { AuthController.class, UsuarioController.class, ProductoController.class,
         BoletaController.class },
         properties = "jwt.secret=" + SeguridadTest.SECRETO)

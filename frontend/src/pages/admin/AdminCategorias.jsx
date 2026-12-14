@@ -1,8 +1,3 @@
-/**
- * CRUD de categorías (solo ADMIN). El formulario de arriba sirve para crear o, al
- * presionar "Editar" en la tabla, para modificar la categoría elegida.
- * El backend no deja eliminar una categoría que todavía tiene productos.
- */
 import { useState } from 'react';
 import Campo from '../../components/Campo';
 import EstadoCarga from '../../components/EstadoCarga';
@@ -24,7 +19,6 @@ const camposCategoria = {
 
 export default function AdminCategorias() {
   const { datos: categorias, cargando, error, recargar } = useCarga(obtenerCategorias);
-  // null = el formulario crea una nueva; un objeto = edita esa categoría.
   const [editando, setEditando] = useState(null);
   const [aviso, setAviso] = useState(null);
 
@@ -50,7 +44,6 @@ export default function AdminCategorias() {
           <h3 className="h6">
             {editando ? `Editar "${editando.nombre}"` : 'Nueva categoría'}
           </h3>
-          {/* "key" reinicia el formulario al cambiar entre crear y editar. */}
           <FormularioCategoria
             key={editando?.id || 'nueva'}
             categoria={editando}

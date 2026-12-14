@@ -21,7 +21,6 @@ import com.ecomarket.backend.repository.UsuarioRepository;
 
 import lombok.RequiredArgsConstructor;
 
-/** CRUD de usuarios. Las contraseñas se guardan siempre cifradas con BCrypt. */
 @Service
 @RequiredArgsConstructor
 public class UsuarioService {
@@ -37,7 +36,6 @@ public class UsuarioService {
         return UsuarioResponse.de(buscar(id));
     }
 
-    /** Crea un usuario con cualquier rol (uso del ADMIN). */
     public UsuarioResponse crear(UsuarioRequest request) {
         String email = request.email().trim();
         validarEmailDisponible(email);
@@ -57,14 +55,12 @@ public class UsuarioService {
         return UsuarioResponse.de(usuarioRepository.save(usuario));
     }
 
-    /** Registro público: siempre crea un CLIENTE activo. */
     public UsuarioResponse registrarCliente(RegistroRequest request) {
         return crear(new UsuarioRequest(request.nombre(), request.apellidos(), request.run(),
                 request.fechaNacimiento(), request.region(), request.comuna(), request.direccion(),
                 request.email(), request.password(), Rol.CLIENTE, true));
     }
 
-    /** Actualiza los datos. Si no viene password, se mantiene la actual. */
     public UsuarioResponse actualizar(String id, UsuarioActualizarRequest request) {
         Usuario usuario = buscar(id);
         String email = request.email().trim();
@@ -93,13 +89,11 @@ public class UsuarioService {
         usuarioRepository.delete(buscar(id));
     }
 
-    /** Busca la entidad completa (la usan otros servicios, por ejemplo BoletaService). */
     public Usuario buscar(String id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario", id));
     }
 
-    /** Usuarios por id, para mostrar datos del cliente en listas de boletas (los inexistentes se omiten). */
     public Map<String, Usuario> buscarPorIds(Collection<String> ids) {
         Map<String, Usuario> porId = new HashMap<>();
         usuarioRepository.findAllById(ids).forEach(usuario -> porId.put(usuario.getId(), usuario));

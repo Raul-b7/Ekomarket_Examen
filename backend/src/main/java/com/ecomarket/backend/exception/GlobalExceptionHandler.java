@@ -23,11 +23,6 @@ import com.ecomarket.backend.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * Convierte las excepciones en respuestas JSON con el mismo formato ({@link ErrorResponse}).
- * Los 401/403 que ocurren antes de llegar al controlador (sin token, rol incorrecto) los
- * responde SecurityConfig con este mismo formato.
- */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -67,7 +62,6 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.CONFLICT, ex.getMessage(), request, null);
     }
 
-    /** Respaldo por si dos peticiones simultáneas chocan con un índice único. */
     @ExceptionHandler(DuplicateKeyException.class)
     public ResponseEntity<ErrorResponse> duplicado(DuplicateKeyException ex, HttpServletRequest request) {
         return responder(HttpStatus.CONFLICT, "Ya existe un registro con ese valor único", request, null);

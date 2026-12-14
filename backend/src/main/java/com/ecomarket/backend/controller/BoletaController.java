@@ -29,7 +29,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-/** Compras (órdenes). El usuario que compra se obtiene del token JWT. */
 @Tag(name = "Boletas", description = "Compras de la tienda (órdenes)")
 @RestController
 @RequestMapping("/api/v1/boletas")

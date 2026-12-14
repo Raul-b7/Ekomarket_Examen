@@ -14,7 +14,6 @@ import com.ecomarket.backend.security.JwtService;
 
 import lombok.RequiredArgsConstructor;
 
-/** Registro de clientes e inicio de sesión con JWT. */
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -30,10 +29,6 @@ public class AuthService {
         return usuarioService.registrarCliente(request);
     }
 
-    /**
-     * Verifica las credenciales y devuelve un token JWT. Usa el mismo mensaje si el email no
-     * existe o si la contraseña es incorrecta, para no revelar qué emails están registrados.
-     */
     public LoginResponse login(LoginRequest request) {
         Usuario usuario = usuarioRepository.findByEmail(request.email().trim())
                 .filter(u -> passwordEncoder.matches(request.password(), u.getPassword()))
@@ -45,7 +40,6 @@ public class AuthService {
                 usuario.getEmail(), usuario.getRol(), usuario.getDireccion());
     }
 
-    /** Renueva el token de un usuario autenticado, usando sus datos y rol actuales. */
     public LoginResponse renovar(String usuarioId) {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .filter(Usuario::isActivo)

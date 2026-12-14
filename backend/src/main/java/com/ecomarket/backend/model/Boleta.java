@@ -20,10 +20,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * Compra de un usuario. Las líneas de la compra ({@link DetalleBoleta}) van embebidas
- * dentro del mismo documento, así la boleta completa se guarda en una sola operación.
- */
 @Data
 @Builder
 @NoArgsConstructor
@@ -34,7 +30,6 @@ public class Boleta {
     @Id
     private String id;
 
-    /** Número correlativo visible para el cliente (1, 2, 3...). */
     @NotNull
     @Indexed(unique = true)
     private Long numero;
@@ -42,7 +37,6 @@ public class Boleta {
     @NotNull
     private Instant fecha;
 
-    /** Referencia a {@link Usuario#getId()}. */
     @NotBlank(message = "El usuario es obligatorio")
     @Indexed
     private String usuarioId;
@@ -58,7 +52,6 @@ public class Boleta {
     @DecimalMin("0.00")
     private BigDecimal descuento;
 
-    /** Código del cupón aplicado (por ejemplo "ECO10"), o null si no se usó. */
     private String cupon;
 
     @NotNull

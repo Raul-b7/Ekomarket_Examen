@@ -1,9 +1,3 @@
-/**
- * Muestra "Cargando..." o un error con botón "Reintentar" mientras llegan datos del backend.
- * Si no está cargando ni hay error, no dibuja nada.
- *
- * Props: cargando, error (texto o null), onReintentar (función opcional).
- */
 export default function EstadoCarga({ cargando, error, onReintentar }) {
   if (cargando) {
     return (

@@ -1,4 +1,3 @@
-/** Detalle de una orden (boleta): cliente, productos y montos. ADMIN y VENDEDOR. */
 import { Link, useParams } from 'react-router-dom';
 import EstadoCarga from '../../components/EstadoCarga';
 import useCarga from '../../utils/useCarga';

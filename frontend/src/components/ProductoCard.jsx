@@ -1,12 +1,3 @@
-/**
- * Tarjeta de un producto del catálogo.
- *
- * Antes cada tarjeta estaba escrita a mano en productos.html; ahora es un
- * componente que recibe los datos por props y se repite con map().
- *
- * Props: nombre, descripcion, precio, imagen, alt, stock (opcional) y onAgregar (función).
- * Si stock es 0, el botón queda deshabilitado con el texto "Sin stock".
- */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatearPrecio } from '../utils/tienda';
@@ -21,7 +12,6 @@ export default function ProductoCard({
   stock,
   onAgregar,
 }) {
-  // Cada tarjeta recuerda si se acaba de agregar, para mostrar "Agregado ✓".
   const [agregado, setAgregado] = useState(false);
   const sinStock = stock === 0;
 
@@ -29,11 +19,9 @@ export default function ProductoCard({
   if (sinStock) textoBoton = 'Sin stock';
   else if (agregado) textoBoton = 'Agregado ✓';
 
-  // Después de 1,2 segundos el botón vuelve a su texto original (igual que antes).
   useEffect(() => {
     if (!agregado) return;
     const temporizador = setTimeout(() => setAgregado(false), 1200);
-    // Limpieza: si la tarjeta desaparece antes, se cancela el temporizador.
     return () => clearTimeout(temporizador);
   }, [agregado]);
 

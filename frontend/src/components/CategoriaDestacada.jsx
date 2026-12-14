@@ -1,14 +1,3 @@
-/**
- * Bloque de categoría de la página de inicio (EcoHogar, EcoCuidado, EcoAlimentos).
- * En index.html eran 3 secciones casi iguales; ahora es un solo componente.
- *
- * Props:
- *   nombre       -> parte después de "Eco" (ej: "Hogar Sustentable")
- *   descripcion  -> texto del bloque
- *   ancla        -> id de la sección en Productos (ej: "hogar-sustentable")
- *   imagenes     -> lista de { src, alt } (dos fotos)
- *   invertido    -> true para poner las fotos a la izquierda en pantallas medianas
- */
 import { Link } from 'react-router-dom';
 
 export default function CategoriaDestacada({

@@ -32,7 +32,6 @@ import com.ecomarket.backend.model.Usuario;
 import com.ecomarket.backend.repository.BoletaRepository;
 import com.ecomarket.backend.repository.ProductoRepository;
 
-/** Tests de la lógica de compra, con repositorios simulados (Mockito). */
 @ExtendWith(MockitoExtension.class)
 class BoletaServiceTest {
 
@@ -125,7 +124,6 @@ class BoletaServiceTest {
         when(boletaRepository.findTopByOrderByNumeroDesc()).thenReturn(Optional.empty());
         simularGuardadoDeBoleta();
 
-        // Se acepta en minúsculas y con espacios: se normaliza a "ECO10".
         BoletaResponse boleta = boletaService.crear(USUARIO, compra(" eco10 ", item("miel", 2), item("jabon", 1)));
 
         assertThat(boleta.cupon()).isEqualTo("ECO10");
@@ -212,7 +210,6 @@ class BoletaServiceTest {
     void productoRepetidoEnElCarritoSumaCantidadesAntesDeValidarStock() {
         when(productoRepository.findById("jabon")).thenReturn(Optional.of(jabon));
 
-        // 1 + 1 = 2 unidades, pero solo hay 1 en stock.
         assertThatThrownBy(() -> boletaService.crear(USUARIO, compra(null, item("jabon", 1), item("jabon", 1))))
                 .isInstanceOf(StockInsuficienteException.class);
     }

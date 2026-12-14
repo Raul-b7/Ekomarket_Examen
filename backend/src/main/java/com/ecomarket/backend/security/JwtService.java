@@ -18,10 +18,6 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
-/**
- * Crea y valida los tokens JWT. El token lleva el id del usuario (subject), su email,
- * nombre y rol, y está firmado con JWT_SECRET para que nadie lo pueda falsificar.
- */
 @Service
 public class JwtService {
 
@@ -53,7 +49,6 @@ public class JwtService {
                 .compact();
     }
 
-    /** Devuelve los datos del token si es válido (firma correcta y no expirado); si no, vacío. */
     public Optional<Claims> validar(String token) {
         try {
             return Optional.of(Jwts.parser().verifyWith(clave).build().parseSignedClaims(token).getPayload());
