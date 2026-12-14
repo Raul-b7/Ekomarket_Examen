@@ -8,13 +8,13 @@
  * - Si el backend responde 401 a una petición que llevaba token (sesión vencida o
  *   inválida), se avisa a App para que cierre la sesión.
  */
-import axios from 'axios';
+import { create } from 'axios';
 import { CLAVE_SESION, leerGuardado } from '../utils/tienda';
 
 // Karma (webpack) no define import.meta.env: por eso el "?.".
 export const API_URL = import.meta.env?.VITE_API_URL || 'http://localhost:8080/api/v1';
 
-export const api = axios.create({ baseURL: API_URL, timeout: 10000 });
+export const api = create({ baseURL: API_URL, timeout: 10000 });
 
 // Función que App registra para cerrar la sesión ante un 401.
 let alSesionInvalida = () => {};
